@@ -870,21 +870,39 @@
       });
     });
 
-    /* 23. Choreographed Companion: Opening Pop-Out & End-of-Page Scroll Walk */
+    /* 23. Choreographed Companion with Real AI-Generated Action Frames */
+    const FRAMES = {
+      hi: "assets/companion_hi.png?v=4.7",
+      walkA: "assets/companion.png?v=4.7",
+      walkB: "assets/companion_walk.png?v=4.7",
+      end: "assets/companion_end.png?v=4.7"
+    };
+    // Preload all frames so pose transitions never flicker
+    Object.values(FRAMES).forEach((src) => {
+      const pre = new Image();
+      pre.src = src;
+    });
+
     const comp = document.createElement("div");
     comp.id = "lp-companion";
     comp.innerHTML = `
       <div id="lp-bot-bubble" class="is-hidden" role="status" aria-live="polite">Hi! 👋</div>
       <div id="lp-bot-sprite" title="LP-Buddy: Click to jump!">
         <div id="lp-bot-shadow"></div>
-        <img id="lp-bot-img" src="assets/companion.png?v=4.6" alt="LP-Buddy desktop companion" draggable="false" />
+        <img id="lp-bot-img" src="${FRAMES.hi}" alt="LP-Buddy desktop companion" draggable="false" />
       </div>
     `;
     document.body.appendChild(comp);
 
     const botBubble = comp.querySelector("#lp-bot-bubble");
     const botSprite = comp.querySelector("#lp-bot-sprite");
+    const botImg = comp.querySelector("#lp-bot-img");
 
+    const setFrame = (key) => {
+      if (FRAMES[key] && botImg.getAttribute("src") !== FRAMES[key]) {
+        botImg.setAttribute("src", FRAMES[key]);
+      }
+    };
     const setFacing = (dir) => botSprite.style.setProperty("--face", String(dir));
     const jumpHappy = () => {
       botSprite.classList.remove("is-happy");
@@ -898,13 +916,16 @@
       playTone("jump");
     });
 
-    // Scene 1: Pop out on website open, say "Hi!", then smoothly vanish
+    // Scene 1: Pop out waving "Hi!" on website open, then smoothly vanish
     let walkActive = false;
     let footerWalkPlayed = false;
     let walkRaf = null;
+    let frameTimer = null;
 
     const runIntroPopOut = () => {
       if (walkActive) return;
+      clearInterval(frameTimer);
+      setFrame("hi");
       comp.classList.remove("is-right-edge", "is-vanishing");
       comp.style.transition = "opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1)";
       comp.style.left = "36px";
@@ -927,49 +948,58 @@
       }, 3000);
     };
 
-    // Wait until the Welcome Intro splash finishes (~3.3s), or sooner if reduced motion
     setTimeout(runIntroPopOut, REDUCED ? 500 : 3400);
 
-    // Scene 2: When scrolling down to the end (footer), walk left-bottom -> right-bottom saying Hi & The End
+    // Scene 2: End-of-page scroll walk (left-bottom -> right-bottom) + Scene 3: "The End" peace-sign finale
     const startFooterWalk = () => {
       if (walkActive) return;
       walkActive = true;
       cancelAnimationFrame(walkRaf);
+      clearInterval(frameTimer);
 
       const startX = -96;
       const endX = Math.max(120, window.innerWidth - 110);
       let x = startX;
       let lastT = performance.now();
       let phaseSwitched = false;
+      let strideToggle = false;
 
       comp.classList.remove("is-vanishing", "is-right-edge");
       comp.style.transition = "opacity 320ms ease, transform 380ms ease";
       comp.style.left = `${x}px`;
       setFacing(1);
+      setFrame("walkA");
       botBubble.textContent = "Hi! Thanks for visiting 👋";
       botBubble.classList.remove("is-hidden");
       comp.classList.add("is-visible");
       botSprite.classList.add("is-walking");
 
+      frameTimer = setInterval(() => {
+        strideToggle = !strideToggle;
+        setFrame(strideToggle ? "walkB" : "walkA");
+      }, 220);
+
       const step = (now) => {
         const dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
-        const speed = Math.max(130, (endX - startX) / 5.2); // smooth ~5.2s walk across viewport
+        const speed = Math.max(130, (endX - startX) / 5.2);
         x += speed * dt;
 
-        // Flip bubble alignment near the right edge so text never clips
         comp.classList.toggle("is-right-edge", x > window.innerWidth - 250);
 
-        if (!phaseSwitched && x > startX + (endX - startX) * 0.52) {
+        if (!phaseSwitched && x > startX + (endX - startX) * 0.55) {
           phaseSwitched = true;
           botBubble.textContent = "The End ★ Let’s connect!";
           jumpHappy();
         }
 
         if (x >= endX) {
+          clearInterval(frameTimer);
           comp.style.left = `${endX}px`;
           botSprite.classList.remove("is-walking");
+          setFrame("end");
           botBubble.textContent = "The End ★";
+          jumpHappy();
           walkActive = false;
           return;
         }
@@ -989,9 +1019,9 @@
             footerWalkPlayed = true;
             startFooterWalk();
           } else if (!en.isIntersecting && window.scrollY < document.documentElement.scrollHeight * 0.45) {
-            // Reset cleanly when user scrolls back near the top so it replays next time
             footerWalkPlayed = false;
             if (!walkActive) {
+              clearInterval(frameTimer);
               comp.classList.remove("is-visible");
               comp.classList.add("is-vanishing");
               botBubble.classList.add("is-hidden");
