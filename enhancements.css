@@ -1,0 +1,289 @@
+/* ==========================================================================
+   ADDITIVE CREATIVE ENHANCEMENTS FOR M. LOKPRASAD (poort3.vercel.app)
+   Zero changes to original style.css, colors, fonts, or layout structure.
+   ========================================================================== */
+
+/* 1. Razor-sharp brutalist yellow scroll progress bar */
+#scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 0%;
+  background: var(--primary-yellow, #FFDE00);
+  border-bottom: 1.5px solid var(--dark-charcoal, #121212);
+  z-index: 9999;
+  pointer-events: none;
+  transition: width 60ms linear;
+}
+
+/* 2. Hero card cursor-tracking tilt & specular sheen (preserves portrait.jpg!) */
+.hero-card-container {
+  transform-style: preserve-3d;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.hero-card-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 222, 0, 0.24),
+    transparent 65%
+  );
+  z-index: 3;
+}
+
+.hero-card-container:hover::after {
+  opacity: 1;
+}
+
+/* Subtle pulsing dot in hero badge */
+.live-pulse-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  background: var(--dark-charcoal, #121212);
+  border: 1px solid #121212;
+  vertical-align: middle;
+  animation: lp-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes lp-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.75); opacity: 0.45; }
+}
+
+/* 3. Smooth hover tilt & crisp lift on existing focus & deploy cards */
+.focus-card,
+.deploy-card {
+  transform-style: preserve-3d;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+  will-change: transform;
+}
+
+.deploy-card {
+  cursor: pointer;
+}
+
+.deploy-card:hover .deploy-arrow {
+  transform: translate(3px, -3px) rotate(6deg);
+  background: var(--primary-yellow, #FFDE00);
+  color: var(--dark-charcoal, #121212);
+}
+
+.deploy-arrow {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, color 180ms ease;
+}
+
+/* 4. Interactive sticker micro-bounce in footer */
+.sticker-card {
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms ease;
+}
+
+.sticker-card:hover {
+  transform: translateY(-6px) rotate(0deg) scale(1.1) !important;
+  box-shadow: 4px 6px 0 rgba(255, 222, 0, 0.45);
+}
+
+/* 5. Active nav scroll-spy indicator */
+header nav a.is-active {
+  color: var(--dark-charcoal, #121212);
+  text-decoration: underline;
+  text-decoration-color: var(--primary-yellow, #FFDE00);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* 6. Neo-brutalist Case Study Modal (matches exact poort3 style) */
+.lp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 18, 18, 0.78);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.lp-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lp-modal-box {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #EAEAE6;
+  color: #121212;
+  border: 2.5px solid #121212;
+  box-shadow: 8px 8px 0 #FFDE00, 10px 10px 0 #121212;
+  transform: translateY(18px) scale(0.97);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp-modal-backdrop.is-open .lp-modal-box {
+  transform: translateY(0) scale(1);
+}
+
+.lp-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  background: #121212;
+  color: #F5F5F7;
+  border-bottom: 2px solid #121212;
+}
+
+.lp-modal-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFDE00;
+  letter-spacing: 0.04em;
+}
+
+.lp-modal-title {
+  font-family: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  margin: 4px 0 0;
+  text-transform: uppercase;
+}
+
+.lp-modal-close {
+  background: #FFDE00;
+  color: #121212;
+  border: 2px solid #FFDE00;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.lp-modal-close:hover {
+  background: #F5F5F7;
+  border-color: #F5F5F7;
+}
+
+.lp-modal-img-wrap {
+  border-bottom: 2px solid #121212;
+  background: #121212;
+  overflow: hidden;
+}
+
+.lp-modal-img-wrap img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+}
+
+.lp-modal-body {
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lp-modal-desc {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #27272a;
+  margin: 0;
+}
+
+.lp-modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lp-modal-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  background: #FFFFFF;
+  color: #121212;
+  border: 1.5px solid #121212;
+  box-shadow: 2px 2px 0 #121212;
+}
+
+.lp-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.lp-modal-btn {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 9px 16px;
+  background: #FFDE00;
+  color: #121212;
+  border: 2px solid #121212;
+  box-shadow: 3px 3px 0 #121212;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.lp-modal-btn:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 #121212;
+}
+
+/* 7. Minimal terminal toast notification */
+#lp-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10000;
+  padding: 10px 16px;
+  background: #121212;
+  color: #FFDE00;
+  border: 2px solid #FFDE00;
+  box-shadow: 4px 4px 0 #121212;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+#lp-toast.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 8. Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .live-pulse-dot { animation: none; }
+  .hero-card-container, .focus-card, .deploy-card { transition: none; }
+}
