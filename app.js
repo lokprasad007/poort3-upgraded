@@ -11,23 +11,47 @@ document.addEventListener("DOMContentLoaded", () => {
   const formMessage = document.getElementById("form-message");
 
   if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      
+
       const emailValue = emailInput.value.trim();
-      
+
       if (!validateEmail(emailValue)) {
         showStatus("ERROR: INVALID ENVELOPE FORMAT", "#D9383A");
         return;
       }
 
-      // Simulate API call
-      showStatus("INITIALIZING CONNECTION...", "#121212");
-      
-      setTimeout(() => {
-        showStatus(`SUCCESS: ${emailValue.toUpperCase()} REGISTERED`, "#2B8C3E");
-        emailInput.value = "";
-      }, 1000);
+      showStatus("TRANSMITTING TO GMAIL...", "#FFDE00");
+
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/loke25529@gmail.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            email: emailValue,
+            type: "Newsletter Sign-Up",
+            message: `${emailValue} subscribed from your portfolio footer.`,
+            _subject: `New Portfolio Subscriber: ${emailValue}`,
+            _captcha: "false",
+            _template: "table"
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        const msg = String(data.message || "");
+        if (msg.toLowerCase().includes("activation") || msg.toLowerCase().includes("confirm")) {
+          showStatus("ACTIVATION EMAIL SENT TO loke25529@gmail.com — CLICK IT ONCE!", "#FFDE00");
+        } else if (res.ok && (data.success === "true" || data.success === true)) {
+          showStatus(`SUCCESS: ${emailValue.toUpperCase()} SENT TO GMAIL`, "#2B8C3E");
+          emailInput.value = "";
+        } else {
+          throw new Error(msg || "Delivery failed");
+        }
+      } catch (_) {
+        showStatus("COULD NOT SEND — EMAIL loke25529@gmail.com DIRECTLY", "#D9383A");
+      }
     });
   }
 

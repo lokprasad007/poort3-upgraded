@@ -733,23 +733,32 @@
             name,
             email,
             message,
+            _replyto: email,
             _subject: `New Portfolio Message from ${name}`,
+            _captcha: "false",
+            _honey: "",
             _template: "table"
           })
         });
         const data = await res.json().catch(() => ({}));
-        if (res.ok && (data.success === "true" || data.success === true || res.status === 200)) {
+        const srvMsg = String(data.message || "");
+        if (srvMsg.toLowerCase().includes("activation") || srvMsg.toLowerCase().includes("confirm")) {
           cStatus.className = "lp-contact-status is-ok";
-          cStatus.textContent = ">>> MESSAGE SENT! Check inbox at loke25529@gmail.com.";
+          cStatus.textContent = ">>> Almost ready! FormSubmit sent a 1-time activation link to loke25529@gmail.com — click it once to receive all messages.";
+          showToast("CHECK GMAIL TO ACTIVATE FORM");
+        } else if (res.ok && (data.success === "true" || data.success === true)) {
+          cStatus.className = "lp-contact-status is-ok";
+          cStatus.textContent = ">>> MESSAGE SENT! Delivered to loke25529@gmail.com.";
           showToast("MESSAGE SENT TO GMAIL!");
+          playTone("coin");
           cForm.reset();
           updateMailto();
         } else {
-          throw new Error(data.message || "Delivery failed");
+          throw new Error(srvMsg || "Delivery failed");
         }
       } catch (err) {
         cStatus.className = "lp-contact-status is-err";
-        cStatus.textContent = ">>> Couldn’t send automatically—click 'Open in Gmail ↗' to send directly.";
+        cStatus.textContent = ">>> Couldn’t send automatically — click 'Open in Gmail ↗' to send directly.";
       } finally {
         cSend.disabled = false;
         cSend.textContent = "Send Message →";
