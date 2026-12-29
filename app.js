@@ -21,33 +21,39 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
+      const key = window.LP_WEB3FORMS_KEY || "";
+      if (!key) {
+        const url =
+          "https://mail.google.com/mail/?view=cm&fs=1&to=loke25529@gmail.com" +
+          `&su=${encodeURIComponent(`New Subscriber: ${emailValue}`)}` +
+          `&body=${encodeURIComponent(`${emailValue} subscribed from your portfolio footer.`)}`;
+        showStatus("OPENING GMAIL TO CONFIRM SUBSCRIPTION...", "#FFDE00");
+        window.open(url, "_blank", "noopener");
+        return;
+      }
+
       showStatus("TRANSMITTING TO GMAIL...", "#FFDE00");
 
       try {
-        const res = await fetch("https://formsubmit.co/ajax/loke25529@gmail.com", {
+        const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json"
           },
           body: JSON.stringify({
+            access_key: key,
+            subject: `New Portfolio Subscriber: ${emailValue}`,
             email: emailValue,
-            type: "Newsletter Sign-Up",
-            message: `${emailValue} subscribed from your portfolio footer.`,
-            _subject: `New Portfolio Subscriber: ${emailValue}`,
-            _captcha: "false",
-            _template: "table"
+            message: `${emailValue} subscribed from your portfolio footer.`
           })
         });
         const data = await res.json().catch(() => ({}));
-        const msg = String(data.message || "");
-        if (msg.toLowerCase().includes("activation") || msg.toLowerCase().includes("confirm")) {
-          showStatus("ACTIVATION EMAIL SENT TO loke25529@gmail.com — CLICK IT ONCE!", "#FFDE00");
-        } else if (res.ok && (data.success === "true" || data.success === true)) {
+        if (res.ok && data.success) {
           showStatus(`SUCCESS: ${emailValue.toUpperCase()} SENT TO GMAIL`, "#2B8C3E");
           emailInput.value = "";
         } else {
-          throw new Error(msg || "Delivery failed");
+          throw new Error(data.message || "Delivery failed");
         }
       } catch (_) {
         showStatus("COULD NOT SEND — EMAIL loke25529@gmail.com DIRECTLY", "#D9383A");

@@ -722,31 +722,41 @@
       cStatus.className = "lp-contact-status";
       cStatus.textContent = ">>> TRANSMITTING TO GMAIL...";
 
+      // Switch to Web3Forms (free, 250 emails/mo, no activation loop)
+      const WEB3FORMS_KEY = window.LP_WEB3FORMS_KEY || "";
+      const gmailComposeUrl =
+        `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TARGET_EMAIL)}` +
+        `&su=${encodeURIComponent(`Portfolio Message from ${name}`)}` +
+        `&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`;
+
+      if (!WEB3FORMS_KEY) {
+        cSend.disabled = false;
+        cSend.textContent = "Send Message →";
+        cStatus.className = "lp-contact-status is-ok";
+        cStatus.textContent = ">>> Opening Gmail compose with your message pre-filled...";
+        window.open(gmailComposeUrl, "_blank", "noopener");
+        showToast("OPENED IN GMAIL!");
+        return;
+      }
+
       try {
-        const res = await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
+        const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json"
           },
           body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: `New Portfolio Message from ${name}`,
+            from_name: name,
             name,
             email,
-            message,
-            _replyto: email,
-            _subject: `New Portfolio Message from ${name}`,
-            _captcha: "false",
-            _honey: "",
-            _template: "table"
+            message
           })
         });
         const data = await res.json().catch(() => ({}));
-        const srvMsg = String(data.message || "");
-        if (srvMsg.toLowerCase().includes("activation") || srvMsg.toLowerCase().includes("confirm")) {
-          cStatus.className = "lp-contact-status is-ok";
-          cStatus.textContent = ">>> Almost ready! FormSubmit sent a 1-time activation link to loke25529@gmail.com — click it once to receive all messages.";
-          showToast("CHECK GMAIL TO ACTIVATE FORM");
-        } else if (res.ok && (data.success === "true" || data.success === true)) {
+        if (res.ok && data.success) {
           cStatus.className = "lp-contact-status is-ok";
           cStatus.textContent = ">>> MESSAGE SENT! Delivered to loke25529@gmail.com.";
           showToast("MESSAGE SENT TO GMAIL!");
@@ -754,11 +764,12 @@
           cForm.reset();
           updateMailto();
         } else {
-          throw new Error(srvMsg || "Delivery failed");
+          throw new Error(data.message || "Delivery failed");
         }
       } catch (err) {
         cStatus.className = "lp-contact-status is-err";
         cStatus.textContent = ">>> Couldn’t send automatically — click 'Open in Gmail ↗' to send directly.";
+        cMailto.href = gmailComposeUrl;
       } finally {
         cSend.disabled = false;
         cSend.textContent = "Send Message →";
