@@ -628,7 +628,11 @@ body::before {
     linear-gradient(90deg, rgba(18, 18, 18, 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
   will-change: transform;
-  animation: lp-grid-drift 1.8s linear infinite;
+  animation: lp-grid-drift 0.65s linear infinite;
+}
+
+#lp-infinite-road {
+  display: none !important;
 }
 
 @keyframes lp-grid-drift {
