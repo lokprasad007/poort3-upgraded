@@ -365,5 +365,182 @@
         setTimeout(() => px.remove(), 780);
       });
     }
+
+    /* 16. Super Mario-Inspired '?' Mystery Block, Coin Counter & 8-Bit SFX */
+    let coins = 0;
+    let score = 0;
+    let sfxEnabled = false;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.gain.setValueAtTime(0.06, now);
+
+        if (type === "coin") {
+          osc.frequency.setValueAtTime(987.77, now);
+          osc.frequency.setValueAtTime(1318.51, now + 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else if (type === "jump") {
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (type === "1up") {
+          const notes = [659, 784, 1319, 1047, 1175, 1568];
+          notes.forEach((f, idx) => osc.frequency.setValueAtTime(f, now + idx * 0.06));
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        }
+      } catch (_) {}
+    }
+
+    function spawnCoinAt(x, y, label) {
+      const coin = document.createElement("div");
+      coin.className = "lp-coin-pop";
+      coin.style.left = `${x}px`;
+      coin.style.top = `${y}px`;
+      document.body.appendChild(coin);
+      setTimeout(() => coin.remove(), 700);
+
+      const floatTxt = document.createElement("div");
+      floatTxt.className = "lp-score-float";
+      floatTxt.textContent = label || "+100";
+      floatTxt.style.left = `${x}px`;
+      floatTxt.style.top = `${y - 16}px`;
+      document.body.appendChild(floatTxt);
+      setTimeout(() => floatTxt.remove(), 800);
+    }
+
+    const hud = document.createElement("div");
+    hud.id = "lp-mario-hud";
+    hud.innerHTML = `
+      <button type="button" id="lp-q-block" title="Hit the '?' block!" aria-label="Hit mystery block for coin">?</button>
+      <span id="lp-coin-count">×00</span>
+      <span id="lp-score-count">0000</span>
+      <button type="button" id="lp-sfx-btn" title="Toggle retro 8-bit sound">SFX</button>
+    `;
+    document.body.appendChild(hud);
+
+    const qBlock = hud.querySelector("#lp-q-block");
+    const coinEl = hud.querySelector("#lp-coin-count");
+    const scoreEl = hud.querySelector("#lp-score-count");
+    const sfxBtn = hud.querySelector("#lp-sfx-btn");
+
+    const POWER_UPS = [
+      "COIN COLLECTED // +100",
+      "POWER-UP: PYTHON EFFICIENCY +10",
+      "STAR MODE: DATA PIPELINE BOOST",
+      "1-UP: READY FOR NEXT BUILD!",
+      "SUPER MUSHROOM: FOCUS MAXED"
+    ];
+
+    function hitBlock(customX, customY) {
+      coins++;
+      const bonus = coins % 5 === 0 ? 500 : 100;
+      score += bonus;
+      coinEl.textContent = `×${String(coins).padStart(2, "0")}`;
+      scoreEl.textContent = String(score).padStart(4, "0");
+
+      qBlock.classList.remove("is-bumping");
+      void qBlock.offsetWidth;
+      qBlock.classList.add("is-bumping");
+
+      const r = qBlock.getBoundingClientRect();
+      spawnCoinAt(customX ?? r.left + r.width / 2, customY ?? r.top, coins % 5 === 0 ? "1-UP!" : `+${bonus}`);
+      playTone(coins % 5 === 0 ? "1up" : "coin");
+      showToast(POWER_UPS[(coins - 1) % POWER_UPS.length]);
+    }
+
+    qBlock.addEventListener("click", (e) => {
+      e.stopPropagation();
+      hitBlock();
+    });
+
+    sfxBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sfxEnabled = !sfxEnabled;
+      sfxBtn.classList.toggle("is-on", sfxEnabled);
+      sfxBtn.textContent = sfxEnabled ? "SFX ON" : "SFX";
+      if (sfxEnabled) playTone("coin");
+      showToast(sfxEnabled ? "8-BIT AUDIO: ENABLED" : "8-BIT AUDIO: MUTED");
+    });
+
+    /* 17. Crisp Inline SVG Pixel Runner on the Footer Pixel Divider */
+    if (divider && !REDUCED) {
+      const runner = document.createElement("div");
+      runner.id = "lp-runner";
+      runner.title = "Click to jump!";
+      runner.innerHTML = `
+        <svg viewBox="0 0 12 14" width="28" height="32" shape-rendering="crispEdges">
+          <!-- Cap / Hat (#FFDE00) -->
+          <rect x="3" y="0" width="6" height="2" fill="#FFDE00"/>
+          <rect x="2" y="2" width="9" height="1" fill="#FFDE00"/>
+          <!-- Face -->
+          <rect x="3" y="3" width="6" height="3" fill="#F5D0B0"/>
+          <rect x="7" y="4" width="1" height="1" fill="#121212"/>
+          <!-- Mustache / Hair -->
+          <rect x="2" y="3" width="1" height="2" fill="#121212"/>
+          <rect x="6" y="5" width="3" height="1" fill="#121212"/>
+          <!-- Jacket / Overalls -->
+          <rect x="2" y="6" width="8" height="4" fill="#121212"/>
+          <rect x="4" y="6" width="4" height="3" fill="#FFDE00"/>
+          <rect x="1" y="7" width="1" height="2" fill="#F5D0B0"/>
+          <rect x="10" y="7" width="1" height="2" fill="#F5D0B0"/>
+          <!-- Boots -->
+          <rect x="2" y="10" width="3" height="2" fill="#FFDE00"/>
+          <rect x="7" y="10" width="3" height="2" fill="#FFDE00"/>
+          <rect x="1" y="12" width="4" height="2" fill="#121212"/>
+          <rect x="7" y="12" width="4" height="2" fill="#121212"/>
+        </svg>
+      `;
+      divider.appendChild(runner);
+
+      let rx = 24;
+      let dir = 1;
+      const runLoop = () => {
+        const maxX = Math.max(80, (divider.clientWidth || window.innerWidth) - 56);
+        rx += dir * 1.15;
+        if (rx >= maxX) { rx = maxX; dir = -1; }
+        if (rx <= 12) { rx = 12; dir = 1; }
+        runner.style.left = `${rx.toFixed(1)}px`;
+        runner.style.transform = dir === -1 ? "scaleX(-1)" : "scaleX(1)";
+        requestAnimationFrame(runLoop);
+      };
+      requestAnimationFrame(runLoop);
+
+      const triggerJump = () => {
+        runner.classList.remove("is-jumping");
+        void runner.offsetWidth;
+        runner.classList.add("is-jumping");
+        playTone("jump");
+        const rr = runner.getBoundingClientRect();
+        hitBlock(rr.left + rr.width / 2, rr.top);
+      };
+
+      runner.addEventListener("click", (e) => {
+        e.stopPropagation();
+        triggerJump();
+      });
+
+      // Fun Spacebar shortcut when not typing in inputs
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        if (e.code === "KeyC" && tag !== "INPUT" && tag !== "TEXTAREA") {
+          hitBlock();
+        }
+      });
+    }
   });
 })();

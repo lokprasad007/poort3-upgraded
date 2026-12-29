@@ -440,12 +440,181 @@ header nav a.is-active {
   50% { box-shadow: 0 0 0 9px rgba(255, 222, 0, 0); }
 }
 
-/* 15. Respect reduced motion */
+/* 15. Retro Mario-Inspired Pixel HUD, '?' Block & Footer Runner */
+#lp-mario-hud {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9991;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #121212;
+  color: #FFDE00;
+  border: 2px solid #FFDE00;
+  box-shadow: 3px 3px 0 #121212;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+#lp-q-block {
+  width: 28px;
+  height: 28px;
+  background: #FFDE00;
+  color: #121212;
+  border: 2px solid #121212;
+  box-shadow: inset -2px -2px 0 rgba(18, 18, 18, 0.28), inset 2px 2px 0 rgba(255, 255, 255, 0.55);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: lp-q-bob 1.8s ease-in-out infinite;
+  transition: transform 120ms ease;
+}
+
+#lp-q-block:hover {
+  transform: scale(1.08);
+}
+
+#lp-q-block.is-bumping {
+  animation: lp-q-bump 260ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes lp-q-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes lp-q-bump {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-10px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+#lp-sfx-btn {
+  background: #1E1E1E;
+  color: #F5F5F7;
+  border: 1.5px solid #3f3f46;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+#lp-sfx-btn.is-on {
+  background: #FFDE00;
+  color: #121212;
+  border-color: #FFDE00;
+}
+
+/* Spinning popping gold coin */
+.lp-coin-pop {
+  position: fixed;
+  width: 14px;
+  height: 18px;
+  background: #FFDE00;
+  border: 2px solid #121212;
+  border-radius: 50%;
+  box-shadow: inset 2px 0 0 #FFF3A1, inset -2px 0 0 #C7A800;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  animation: lp-coin-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lp-coin-rise {
+  0% { opacity: 1; transform: translate(-50%, -50%) scaleX(1); }
+  30% { opacity: 1; transform: translate(-50%, -180%) scaleX(0.25); }
+  60% { opacity: 1; transform: translate(-50%, -260%) scaleX(1); }
+  100% { opacity: 0; transform: translate(-50%, -310%) scaleX(0.35); }
+}
+
+.lp-score-float {
+  position: fixed;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 900;
+  color: #FFDE00;
+  text-shadow: 1.5px 1.5px 0 #121212, -1px -1px 0 #121212;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  animation: lp-score-rise 780ms ease-out forwards;
+}
+
+@keyframes lp-score-rise {
+  0% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -220%); }
+}
+
+/* Pixel Hero Runner on the Footer Pixel Divider */
+.pixel-divider {
+  position: relative;
+}
+
+#lp-runner {
+  position: absolute;
+  bottom: 48px;
+  left: 24px;
+  width: 28px;
+  height: 32px;
+  z-index: 5;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(2px 2px 0 rgba(18, 18, 18, 0.45));
+}
+
+#lp-runner.is-jumping {
+  animation: lp-hero-jump 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lp-hero-jump {
+  0% { transform: translateY(0) scaleY(0.88); }
+  40% { transform: translateY(-48px) scaleY(1.06); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+
+/* Keep toast slightly above the Mario HUD */
+#lp-toast {
+  bottom: 70px !important;
+}
+
+@media (max-width: 520px) {
+  #lp-mario-hud {
+    bottom: 12px;
+    right: 12px;
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+  #lp-scroll-pill {
+    bottom: 12px;
+    left: 12px;
+  }
+  #lp-toast {
+    bottom: 62px !important;
+    right: 12px !important;
+    left: 12px;
+    text-align: center;
+  }
+}
+
+/* 16. Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .live-pulse-dot,
   .hero-left h1 .highlight-black,
   .focus-card .card-icon svg,
-  .timeline-item.active .timeline-node { animation: none !important; }
+  .timeline-item.active .timeline-node,
+  #lp-q-block { animation: none !important; }
   .hero-card-container, .focus-card, .deploy-card { transition: none; }
   #lp-cursor { display: none !important; }
 }
