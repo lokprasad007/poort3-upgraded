@@ -720,61 +720,37 @@ header nav a.is-active {
   }
 }
 
-/* 16. True-Perspective Infinite Square Road Background (No Visible Pinch Point) */
+/* 16. Clean Original 24px × 24px Moving Square Grid Background (Locked Final Style) */
 body {
   background-color: var(--bg-light, #D0D0D0) !important;
   background-image: none !important;
 }
 
-#lp-infinite-road {
+body::before {
+  content: "";
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 0;
+  top: -24px;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(18, 18, 18, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18, 18, 18, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  will-change: transform;
+  animation: lp-grid-drift 0.65s linear infinite;
 }
 
-/* Rotating Indian-language greeting centered in the road background horizon */
+@keyframes lp-grid-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 24px, 0); }
+}
+
+#lp-infinite-road,
 #lp-center-greeting {
-  position: fixed;
-  left: 50%;
-  top: 36vh;
-  transform: translate(-50%, -50%);
-  z-index: 0;
-  pointer-events: none;
-  text-align: center;
-  user-select: none;
-  transition: opacity 420ms ease, transform 420ms ease;
-}
-
-#lp-center-greeting .lp-greet-word {
-  font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
-  font-size: clamp(22px, 3vw, 38px);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: rgba(18, 18, 18, 0.24);
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-#lp-center-greeting .lp-greet-lang {
-  margin-top: 4px;
-  display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  background: rgba(255, 222, 0, 0.42);
-  color: rgba(18, 18, 18, 0.52);
-  border: 1px solid rgba(18, 18, 18, 0.18);
-}
-
-#lp-center-greeting.is-fading {
-  opacity: 0;
-  transform: translate(-50%, -56%);
+  display: none !important;
 }
 
 section,
