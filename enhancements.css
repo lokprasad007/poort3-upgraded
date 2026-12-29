@@ -565,23 +565,135 @@ header nav a.is-active {
   position: absolute;
   bottom: 48px;
   left: 24px;
-  width: 28px;
-  height: 32px;
-  z-index: 5;
+  width: 32px;
+  height: 36px;
+  z-index: 6;
   cursor: pointer;
   transform-origin: bottom center;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   filter: drop-shadow(2px 2px 0 rgba(18, 18, 18, 0.45));
 }
 
-#lp-runner.is-jumping {
-  animation: lp-hero-jump 480ms cubic-bezier(0.22, 1, 0.36, 1);
+#lp-runner-sprite {
+  width: 32px;
+  height: 36px;
+  transform-origin: bottom center;
+  animation: lp-run-bob 0.28s steps(2, end) infinite;
+}
+
+@keyframes lp-run-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+#lp-mario-bubble {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 8px;
+  background: #FFFFFF;
+  color: #121212;
+  border: 2px solid #121212;
+  box-shadow: 2px 2px 0 #121212;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  animation: lp-bubble-bob 1.6s ease-in-out infinite;
+}
+
+#lp-mario-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: #FFFFFF;
+  border-right: 2px solid #121212;
+  border-bottom: 2px solid #121212;
+}
+
+@keyframes lp-bubble-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-3px); }
+}
+
+#lp-runner.is-jumping #lp-runner-sprite {
+  animation: lp-hero-jump 480ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 @keyframes lp-hero-jump {
   0% { transform: translateY(0) scaleY(0.88); }
-  40% { transform: translateY(-48px) scaleY(1.06); }
+  40% { transform: translateY(-54px) scaleY(1.06); }
   100% { transform: translateY(0) scaleY(1); }
+}
+
+/* Floating Stage '?' Block above the pixel divider */
+#lp-stage-block {
+  position: absolute;
+  bottom: 112px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 34px;
+  background: #FFDE00;
+  color: #121212;
+  border: 2.5px solid #121212;
+  box-shadow: 3px 3px 0 #121212, inset -2px -2px 0 rgba(18, 18, 18, 0.25), inset 2px 2px 0 rgba(255, 255, 255, 0.55);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 19px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  animation: lp-q-bob 1.5s ease-in-out infinite;
+}
+
+#lp-stage-block.is-bumping {
+  animation: lp-q-bump 280ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Retro Pixel Warp Pipe (Yellow/Charcoal brutalist twist) */
+#lp-stage-pipe {
+  position: absolute;
+  bottom: 48px;
+  right: 34px;
+  width: 44px;
+  height: 52px;
+  z-index: 4;
+  cursor: pointer;
+  filter: drop-shadow(3px 3px 0 rgba(18, 18, 18, 0.45));
+  transition: transform 150ms ease;
+}
+
+#lp-stage-pipe:hover {
+  transform: translateY(-2px);
+}
+
+/* Drifting Pixel Clouds */
+.lp-pixel-cloud {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.9;
+  animation: lp-cloud-drift 28s linear infinite;
+}
+
+.lp-pixel-cloud.cloud-b {
+  animation-duration: 38s;
+  animation-delay: -14s;
+  opacity: 0.72;
+}
+
+@keyframes lp-cloud-drift {
+  from { left: -90px; }
+  to { left: calc(100% + 90px); }
 }
 
 /* Keep toast slightly above the Mario HUD */

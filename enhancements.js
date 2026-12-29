@@ -477,61 +477,147 @@
       showToast(sfxEnabled ? "8-BIT AUDIO: ENABLED" : "8-BIT AUDIO: MUTED");
     });
 
-    /* 17. Crisp Inline SVG Pixel Runner on the Footer Pixel Divider */
+    /* 17. Upgraded Super Mario Stage on the Footer Pixel Divider */
     if (divider && !REDUCED) {
+      // Drifting Pixel Clouds
+      [
+        { cls: "lp-pixel-cloud", top: "6px" },
+        { cls: "lp-pixel-cloud cloud-b", top: "34px" }
+      ].forEach((c) => {
+        const cloud = document.createElement("div");
+        cloud.className = c.cls;
+        cloud.style.top = c.top;
+        cloud.innerHTML = `
+          <svg viewBox="0 0 18 8" width="64" height="28" shape-rendering="crispEdges">
+            <rect x="4" y="1" width="8" height="2" fill="#FFFFFF" stroke="#121212" stroke-width="0.6"/>
+            <rect x="1" y="3" width="15" height="4" fill="#FFFFFF" stroke="#121212" stroke-width="0.6"/>
+            <rect x="2" y="4" width="13" height="2" fill="#FFFFFF"/>
+          </svg>
+        `;
+        divider.appendChild(cloud);
+      });
+
+      // Floating Stage '?' Block
+      const stageBlock = document.createElement("button");
+      stageBlock.type = "button";
+      stageBlock.id = "lp-stage-block";
+      stageBlock.title = "Jump & bump!";
+      stageBlock.textContent = "?";
+      divider.appendChild(stageBlock);
+
+      const bumpStageBlock = () => {
+        stageBlock.classList.remove("is-bumping");
+        void stageBlock.offsetWidth;
+        stageBlock.classList.add("is-bumping");
+        const br = stageBlock.getBoundingClientRect();
+        hitBlock(br.left + br.width / 2, br.top);
+      };
+      stageBlock.addEventListener("click", (e) => {
+        e.stopPropagation();
+        bumpStageBlock();
+      });
+
+      // Classic Pixel Warp Pipe (Yellow/Charcoal twist)
+      const pipe = document.createElement("div");
+      pipe.id = "lp-stage-pipe";
+      pipe.title = "Warp to top!";
+      pipe.innerHTML = `
+        <svg viewBox="0 0 12 14" width="44" height="52" shape-rendering="crispEdges">
+          <rect x="0" y="0" width="12" height="4" fill="#FFDE00" stroke="#121212" stroke-width="0.8"/>
+          <rect x="2" y="1" width="2" height="2" fill="#FFF3A1"/>
+          <rect x="1.5" y="4" width="9" height="10" fill="#121212"/>
+          <rect x="2.5" y="4" width="7" height="10" fill="#FFDE00"/>
+          <rect x="3.5" y="4" width="1.6" height="10" fill="#FFF3A1"/>
+        </svg>
+      `;
+      pipe.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playTone("1up");
+        showToast("WARP PIPE -> BACK TO TOP!");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      divider.appendChild(pipe);
+
+      // Pixel Hero Runner with Upright Speech Bubble ("HELLO!")
       const runner = document.createElement("div");
       runner.id = "lp-runner";
-      runner.title = "Click to jump!";
+      runner.title = "Click Mario to jump!";
       runner.innerHTML = `
-        <svg viewBox="0 0 12 14" width="28" height="32" shape-rendering="crispEdges">
-          <!-- Cap / Hat (#FFDE00) -->
-          <rect x="3" y="0" width="6" height="2" fill="#FFDE00"/>
-          <rect x="2" y="2" width="9" height="1" fill="#FFDE00"/>
-          <!-- Face -->
-          <rect x="3" y="3" width="6" height="3" fill="#F5D0B0"/>
-          <rect x="7" y="4" width="1" height="1" fill="#121212"/>
-          <!-- Mustache / Hair -->
-          <rect x="2" y="3" width="1" height="2" fill="#121212"/>
-          <rect x="6" y="5" width="3" height="1" fill="#121212"/>
-          <!-- Jacket / Overalls -->
-          <rect x="2" y="6" width="8" height="4" fill="#121212"/>
-          <rect x="4" y="6" width="4" height="3" fill="#FFDE00"/>
-          <rect x="1" y="7" width="1" height="2" fill="#F5D0B0"/>
-          <rect x="10" y="7" width="1" height="2" fill="#F5D0B0"/>
-          <!-- Boots -->
-          <rect x="2" y="10" width="3" height="2" fill="#FFDE00"/>
-          <rect x="7" y="10" width="3" height="2" fill="#FFDE00"/>
-          <rect x="1" y="12" width="4" height="2" fill="#121212"/>
-          <rect x="7" y="12" width="4" height="2" fill="#121212"/>
-        </svg>
+        <div id="lp-mario-bubble">HELLO! 👋</div>
+        <div id="lp-runner-sprite">
+          <svg viewBox="0 0 12 14" width="32" height="36" shape-rendering="crispEdges">
+            <rect x="3" y="0" width="6" height="2" fill="#FFDE00"/>
+            <rect x="2" y="2" width="9" height="1" fill="#FFDE00"/>
+            <rect x="3" y="3" width="6" height="3" fill="#F5D0B0"/>
+            <rect x="7" y="4" width="1" height="1" fill="#121212"/>
+            <rect x="2" y="3" width="1" height="2" fill="#121212"/>
+            <rect x="6" y="5" width="3" height="1" fill="#121212"/>
+            <rect x="2" y="6" width="8" height="4" fill="#121212"/>
+            <rect x="4" y="6" width="4" height="3" fill="#FFDE00"/>
+            <rect x="1" y="7" width="1" height="2" fill="#F5D0B0"/>
+            <rect x="10" y="7" width="1" height="2" fill="#F5D0B0"/>
+            <rect x="2" y="10" width="3" height="2" fill="#FFDE00"/>
+            <rect x="7" y="10" width="3" height="2" fill="#FFDE00"/>
+            <rect x="1" y="12" width="4" height="2" fill="#121212"/>
+            <rect x="7" y="12" width="4" height="2" fill="#121212"/>
+          </svg>
+        </div>
       `;
       divider.appendChild(runner);
 
+      const sprite = runner.querySelector("#lp-runner-sprite");
+      const bubble = runner.querySelector("#lp-mario-bubble");
+      const GREETINGS = ["HELLO! 👋", "IT'S-A ME!", "LET'S BUILD!", "CLICK ME!", "VVCE MYSURU!"];
+      let gIdx = 0;
+      setInterval(() => {
+        gIdx = (gIdx + 1) % GREETINGS.length;
+        bubble.textContent = GREETINGS[gIdx];
+      }, 2800);
+
       let rx = 24;
       let dir = 1;
-      const runLoop = () => {
-        const maxX = Math.max(80, (divider.clientWidth || window.innerWidth) - 56);
-        rx += dir * 1.15;
+      let lastAutoBump = 0;
+
+      const triggerJump = (silent) => {
+        runner.classList.remove("is-jumping");
+        void runner.offsetWidth;
+        runner.classList.add("is-jumping");
+        if (!silent) {
+          playTone("jump");
+          const rr = runner.getBoundingClientRect();
+          hitBlock(rr.left + rr.width / 2, rr.top);
+        }
+      };
+
+      const runLoop = (now) => {
+        const divW = divider.clientWidth || window.innerWidth;
+        const maxX = Math.max(100, divW - 108);
+        rx += dir * 1.45;
         if (rx >= maxX) { rx = maxX; dir = -1; }
-        if (rx <= 12) { rx = 12; dir = 1; }
+        if (rx <= 14) { rx = 14; dir = 1; }
         runner.style.left = `${rx.toFixed(1)}px`;
-        runner.style.transform = dir === -1 ? "scaleX(-1)" : "scaleX(1)";
+        sprite.style.transform = dir === -1 ? "scaleX(-1)" : "scaleX(1)";
+
+        // Auto-hop cleanly beneath the floating '?' block every few seconds
+        const midX = divW / 2 - 16;
+        if (Math.abs(rx - midX) < 3 && now - lastAutoBump > 3500) {
+          lastAutoBump = now;
+          triggerJump(true);
+          setTimeout(() => {
+            stageBlock.classList.remove("is-bumping");
+            void stageBlock.offsetWidth;
+            stageBlock.classList.add("is-bumping");
+          }, 160);
+        }
+
         requestAnimationFrame(runLoop);
       };
       requestAnimationFrame(runLoop);
 
-      const triggerJump = () => {
-        runner.classList.remove("is-jumping");
-        void runner.offsetWidth;
-        runner.classList.add("is-jumping");
-        playTone("jump");
-        const rr = runner.getBoundingClientRect();
-        hitBlock(rr.left + rr.width / 2, rr.top);
-      };
-
       runner.addEventListener("click", (e) => {
         e.stopPropagation();
-        triggerJump();
+        triggerJump(false);
+        bubble.textContent = "WOOHOO! ★";
       });
 
       // Fun shortcut when not typing in inputs
