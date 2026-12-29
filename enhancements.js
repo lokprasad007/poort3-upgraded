@@ -765,5 +765,132 @@
     }
 
     requestAnimationFrame(drawTrueRoad);
+
+    /* 19. Contact Me Modal -> Delivers directly to loke25529@gmail.com */
+    const TARGET_EMAIL = "loke25529@gmail.com";
+    const contactBackdrop = document.createElement("div");
+    contactBackdrop.className = "lp-modal-backdrop";
+    contactBackdrop.id = "lp-contact-modal";
+    contactBackdrop.setAttribute("role", "dialog");
+    contactBackdrop.setAttribute("aria-modal", "true");
+    contactBackdrop.innerHTML = `
+      <div class="lp-modal-box">
+        <div class="lp-modal-header">
+          <div>
+            <div class="lp-modal-tag">// DIRECT TRANSMISSION → GMAIL</div>
+            <h3 class="lp-modal-title">Contact M. Lokprasad</h3>
+          </div>
+          <button type="button" class="lp-modal-close" id="lp-c-close">CLOSE [ESC]</button>
+        </div>
+        <div class="lp-modal-body">
+          <p class="lp-modal-desc">Send a message directly to <strong>${TARGET_EMAIL}</strong>. I’ll get back to you as soon as possible.</p>
+          <form class="lp-contact-form" id="lp-contact-form" novalidate>
+            <div class="lp-field">
+              <label for="lp-c-name">Your Name</label>
+              <input class="lp-input" id="lp-c-name" name="name" type="text" placeholder="e.g. Rohan Sharma" required>
+            </div>
+            <div class="lp-field">
+              <label for="lp-c-email">Your Email</label>
+              <input class="lp-input" id="lp-c-email" name="email" type="email" placeholder="you@gmail.com" required>
+            </div>
+            <div class="lp-field">
+              <label for="lp-c-msg">Message</label>
+              <textarea class="lp-input lp-textarea" id="lp-c-msg" name="message" placeholder="Write your message, project idea, or collaboration request..." required></textarea>
+            </div>
+            <div class="lp-contact-status" id="lp-c-status"></div>
+            <div class="lp-modal-actions" style="justify-content: space-between; align-items: center;">
+              <a class="lp-modal-btn-secondary" id="lp-c-mailto" href="mailto:${TARGET_EMAIL}?subject=Hello%20Lokprasad">Open in Gmail ↗</a>
+              <button type="submit" class="lp-modal-btn" id="lp-c-send" style="cursor:pointer;">Send Message →</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(contactBackdrop);
+
+    const openContact = () => contactBackdrop.classList.add("is-open");
+    const closeContact = () => contactBackdrop.classList.remove("is-open");
+
+    const openContactBtn = document.getElementById("open-contact-modal");
+    if (openContactBtn) {
+      openContactBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openContact();
+      });
+    }
+
+    contactBackdrop.querySelector("#lp-c-close").addEventListener("click", closeContact);
+    contactBackdrop.addEventListener("click", (e) => {
+      if (e.target === contactBackdrop) closeContact();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeContact();
+    });
+
+    const cForm = contactBackdrop.querySelector("#lp-contact-form");
+    const cName = contactBackdrop.querySelector("#lp-c-name");
+    const cEmail = contactBackdrop.querySelector("#lp-c-email");
+    const cMsg = contactBackdrop.querySelector("#lp-c-msg");
+    const cStatus = contactBackdrop.querySelector("#lp-c-status");
+    const cSend = contactBackdrop.querySelector("#lp-c-send");
+    const cMailto = contactBackdrop.querySelector("#lp-c-mailto");
+
+    const updateMailto = () => {
+      const subj = encodeURIComponent(`Portfolio Message from ${cName.value.trim() || "Visitor"}`);
+      const body = encodeURIComponent(`Name: ${cName.value.trim()}\nEmail: ${cEmail.value.trim()}\n\n${cMsg.value.trim()}`);
+      cMailto.href = `mailto:${TARGET_EMAIL}?subject=${subj}&body=${body}`;
+    };
+    [cName, cEmail, cMsg].forEach((el) => el.addEventListener("input", updateMailto));
+
+    cForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = cName.value.trim();
+      const email = cEmail.value.trim();
+      const message = cMsg.value.trim();
+
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+        cStatus.className = "lp-contact-status is-err";
+        cStatus.textContent = ">>> Please enter your name, a valid email, and a message.";
+        return;
+      }
+
+      cSend.disabled = true;
+      cSend.textContent = "Sending...";
+      cStatus.className = "lp-contact-status";
+      cStatus.textContent = ">>> TRANSMITTING TO GMAIL...";
+
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            message,
+            _subject: `New Portfolio Message from ${name}`,
+            _template: "table"
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.success === "true" || data.success === true || res.status === 200)) {
+          cStatus.className = "lp-contact-status is-ok";
+          cStatus.textContent = ">>> MESSAGE SENT! Check inbox at loke25529@gmail.com.";
+          showToast("MESSAGE SENT TO GMAIL!");
+          cForm.reset();
+          updateMailto();
+        } else {
+          throw new Error(data.message || "Delivery failed");
+        }
+      } catch (err) {
+        cStatus.className = "lp-contact-status is-err";
+        cStatus.textContent = ">>> Couldn’t send automatically—click 'Open in Gmail ↗' to send directly.";
+      } finally {
+        cSend.disabled = false;
+        cSend.textContent = "Send Message →";
+      }
+    });
   });
 })();

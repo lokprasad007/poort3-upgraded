@@ -747,7 +747,84 @@ header {
   z-index: 1000;
 }
 
-/* 17. Respect reduced motion */
+/* 17. Neo-Brutalist Contact Me Modal Form */
+.lp-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lp-field label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #121212;
+}
+
+.lp-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  color: #121212;
+  border: 2px solid #121212;
+  box-shadow: 2px 2px 0 #121212;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: box-shadow 120ms ease, transform 120ms ease;
+}
+
+.lp-input:focus {
+  box-shadow: 4px 4px 0 #FFDE00, 6px 6px 0 #121212;
+  transform: translate(-1px, -1px);
+}
+
+.lp-textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.lp-contact-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 18px;
+  color: #121212;
+}
+
+.lp-contact-status.is-ok { color: #166534; }
+.lp-contact-status.is-err { color: #b91c1c; }
+
+.lp-modal-btn-secondary {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 9px 14px;
+  background: #FFFFFF;
+  color: #121212;
+  border: 2px solid #121212;
+  box-shadow: 3px 3px 0 #121212;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.lp-modal-btn-secondary:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 #121212;
+}
+
+/* 18. Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .live-pulse-dot,
   .hero-left h1 .highlight-black,
