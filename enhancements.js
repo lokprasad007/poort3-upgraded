@@ -629,7 +629,7 @@
       });
     }
 
-    /* 18. True-Perspective Infinite Square Road (No Visible Point / No Ceiling Lines) */
+    /* 18. Infinite Perspective Moving-Squares Road (7fd2905 Design — Fixed Alignment & Invisible Point) */
     const roadCanvas = document.createElement("canvas");
     roadCanvas.id = "lp-infinite-road";
     roadCanvas.setAttribute("aria-hidden", "true");
@@ -639,6 +639,8 @@
     let rw = window.innerWidth;
     let rh = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let vanishXOffset = 0;
+    let targetVanishX = 0;
 
     function sizeRoad() {
       rw = window.innerWidth;
@@ -651,120 +653,144 @@
     sizeRoad();
     window.addEventListener("resize", sizeRoad);
 
-    // True pinhole 3D projection: every floor tile is an exact 1x1 square in world space
-    const COLS = 12;          // tiles left & right of center (-COLS..COLS)
-    const Z_NEAR = 1.6;       // closest visible edge near bottom of screen
-    const Z_FAR = 18.0;       // farthest row (faded out long before vanishing point!)
-    const SPEED = 3.2;        // world units per second moving toward viewer
-    const CAM_HEIGHT = 2.6;   // camera elevation above floor plane
+    if (!REDUCED) {
+      window.addEventListener("mousemove", (e) => {
+        targetVanishX = ((e.clientX / rw) - 0.5) * 44;
+      }, { passive: true });
+    }
+
+    const LANES = 10; // vertical grid strips across the infinite road
+    const ROWS = 14;  // depth rings receding toward the horizon
     const yellowTiles = [
-      { col: -4, z: 3.2 },
-      { col:  2, z: 6.4 },
-      { col: -1, z: 9.8 },
-      { col:  5, z: 12.6 },
-      { col: -6, z: 15.1 }
+      { lane: 1, z: 0.12 },
+      { lane: 8, z: 0.36 },
+      { lane: 3, z: 0.58 },
+      { lane: 6, z: 0.78 },
+      { lane: 2, z: 0.94 }
     ];
+    let roadPhase = 0;
+    let lastT = performance.now();
 
-    let zScroll = 0;
-    let lastRoadT = performance.now();
-
-    function drawTrueRoad(now) {
-      const dt = Math.min(0.05, (now - lastRoadT) / 1000);
-      lastRoadT = now;
-      if (!REDUCED) {
-        zScroll = (zScroll + dt * SPEED) % 1;
-      }
+    function drawInfiniteRoad(now) {
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+      if (!REDUCED) roadPhase = (roadPhase + dt * 0.32) % 1;
+      vanishXOffset += (targetVanishX - vanishXOffset) * 0.06;
 
       rCtx.clearRect(0, 0, rw, rh);
 
-      const cx = rw * 0.5;
-      // Place vanishing horizon softly above mid-screen and fade out completely before reaching it
-      const horizonY = -rh * 0.12;
-      const fov = Math.max(rw, rh) * 0.62;
+      const vx = rw * 0.5 + vanishXOffset;
+      const horizonY = rh * 0.36;
+      const roadHeight = rh - horizonY;
+      const ceilHeight = horizonY;
+      const halfRoadBottom = rw * 0.88;
 
-      const proj = (wx, wz) => ({
-        x: cx + (wx / wz) * fov,
-        y: horizonY + (CAM_HEIGHT / wz) * fov
-      });
-
-      // Smooth fade factor: 0 at Z_FAR -> 1 closer to viewer (no pinch dot ever visible!)
-      const fadeAt = (wz) => {
-        const u = 1 - Math.max(0, Math.min(1, (wz - Z_NEAR) / (Z_FAR - Z_NEAR)));
-        return Math.pow(u, 1.35);
+      // Single shared perspective scale factor so EVERY line & corner aligns perfectly!
+      const sAt = (t) => Math.pow(t, 2.35);
+      const yAt = (t) => horizonY + sAt(t) * roadHeight;
+      const yCeil = (t) => horizonY - sAt(t) * ceilHeight;
+      const xAt = (laneIdx, t) => {
+        const u = (laneIdx / LANES) * 2 - 1; // -1..1
+        return vx + u * halfRoadBottom * sAt(t);
       };
 
-      // Draw occasional yellow accent squares aligned EXACTLY inside true 1x1 grid cells
+      const tStart = 0.28; // Start well outside the center so joining lines are never visible
+      const tEnd = 1.12;
+
+      // Occasional yellow accent tiles moving toward the viewer (exact grid corners!)
       for (const tile of yellowTiles) {
         if (!REDUCED) {
-          tile.z -= dt * SPEED;
-          if (tile.z < Z_NEAR) tile.z += (Z_FAR - Z_NEAR);
+          tile.z = (tile.z + dt * 0.32) % 1;
         }
         const z0 = tile.z;
-        const z1 = tile.z + 1;
-        if (z1 > Z_FAR || z0 < Z_NEAR * 0.85) continue;
-
-        const p0 = proj(tile.col, z0);
-        const p1 = proj(tile.col + 1, z0);
-        const p2 = proj(tile.col + 1, z1);
-        const p3 = proj(tile.col, z1);
-        const alpha = fadeAt(z0) * 0.30;
+        const z1 = Math.min(1.08, z0 + (1 / ROWS));
+        if (z1 <= tStart) continue;
+        const vis = Math.max(0, (z0 - tStart) / (1 - tStart));
+        const alpha = Math.min(0.30, Math.pow(vis, 1.1) * 0.34);
 
         rCtx.fillStyle = `rgba(255, 222, 0, ${alpha.toFixed(3)})`;
         rCtx.beginPath();
-        rCtx.moveTo(p0.x, p0.y);
-        rCtx.lineTo(p1.x, p1.y);
-        rCtx.lineTo(p2.x, p2.y);
-        rCtx.lineTo(p3.x, p3.y);
+        rCtx.moveTo(xAt(tile.lane, z0), yAt(z0));
+        rCtx.lineTo(xAt(tile.lane + 1, z0), yAt(z0));
+        rCtx.lineTo(xAt(tile.lane + 1, z1), yAt(z1));
+        rCtx.lineTo(xAt(tile.lane, z1), yAt(z1));
         rCtx.closePath();
         rCtx.fill();
       }
 
-      // Draw true perspective longitudinal lines — faded cleanly at horizon with linear gradient
-      for (let c = -COLS; c <= COLS; c++) {
-        const pNear = proj(c, Z_NEAR);
-        const pFar = proj(c, Z_FAR);
-        const grad = rCtx.createLinearGradient(pFar.x, pFar.y, pNear.x, pNear.y);
-        grad.addColorStop(0, "rgba(18, 18, 18, 0)");
-        grad.addColorStop(0.28, "rgba(18, 18, 18, 0.05)");
-        grad.addColorStop(1, "rgba(18, 18, 18, 0.14)");
+      // Longitudinal perspective rails — aligned EXACTLY through every grid corner & faded at center!
+      for (let i = 0; i <= LANES; i++) {
+        // Bottom road rail
+        const x0 = xAt(i, tStart), y0 = yAt(tStart);
+        const x1 = xAt(i, tEnd),   y1 = yAt(tEnd);
+        const gBot = rCtx.createLinearGradient(x0, y0, x1, y1);
+        gBot.addColorStop(0, "rgba(18, 18, 18, 0)");
+        gBot.addColorStop(0.28, "rgba(18, 18, 18, 0.06)");
+        gBot.addColorStop(1, "rgba(18, 18, 18, 0.13)");
 
-        rCtx.strokeStyle = grad;
+        rCtx.strokeStyle = gBot;
+        rCtx.lineWidth = i === 0 || i === LANES ? 1.4 : 1;
+        rCtx.beginPath();
+        rCtx.moveTo(x0, y0);
+        rCtx.lineTo(x1, y1);
+        rCtx.stroke();
+
+        // Top ceiling mirror rail
+        const xc0 = xAt(i, tStart), yc0 = yCeil(tStart);
+        const xc1 = xAt(i, tEnd),   yc1 = yCeil(tEnd);
+        const gTop = rCtx.createLinearGradient(xc0, yc0, xc1, yc1);
+        gTop.addColorStop(0, "rgba(18, 18, 18, 0)");
+        gTop.addColorStop(0.35, "rgba(18, 18, 18, 0.035)");
+        gTop.addColorStop(1, "rgba(18, 18, 18, 0.075)");
+
+        rCtx.strokeStyle = gTop;
         rCtx.lineWidth = 1;
         rCtx.beginPath();
-        rCtx.moveTo(pFar.x, pFar.y);
-        rCtx.lineTo(pNear.x, pNear.y);
+        rCtx.moveTo(xc0, yc0);
+        rCtx.lineTo(xc1, yc1);
         rCtx.stroke();
       }
 
-      // Draw moving horizontal cross-bars spaced at exact 1-unit world intervals
-      for (let zInt = Math.floor(Z_NEAR); zInt <= Z_FAR; zInt++) {
-        const z = zInt + (1 - zScroll);
-        if (z < Z_NEAR || z > Z_FAR) continue;
+      // Moving horizontal cross-bars aligned identically to every rail corner
+      for (let r = 0; r < ROWS; r++) {
+        const t = ((r + roadPhase) / ROWS);
+        if (t <= tStart) continue;
+        const vis = (t - tStart) / (1 - tStart);
+        const alpha = Math.min(0.18, Math.pow(vis, 1.05) * 0.19);
+        const lw = 0.8 + vis * 1.1;
 
-        const pL = proj(-COLS, z);
-        const pR = proj(COLS, z);
-        const a = fadeAt(z) * 0.14;
-        if (a < 0.008) continue;
-
-        rCtx.strokeStyle = `rgba(18, 18, 18, ${a.toFixed(3)})`;
-        rCtx.lineWidth = 0.8 + fadeAt(z) * 0.7;
+        const y = yAt(t);
+        rCtx.strokeStyle = `rgba(18, 18, 18, ${alpha.toFixed(3)})`;
+        rCtx.lineWidth = lw;
         rCtx.beginPath();
-        rCtx.moveTo(pL.x, pL.y);
-        rCtx.lineTo(pR.x, pR.y);
+        rCtx.moveTo(xAt(0, t), y);
+        rCtx.lineTo(xAt(LANES, t), y);
+        rCtx.stroke();
+
+        const yc = yCeil(t);
+        rCtx.strokeStyle = `rgba(18, 18, 18, ${(alpha * 0.5).toFixed(3)})`;
+        rCtx.lineWidth = lw * 0.85;
+        rCtx.beginPath();
+        rCtx.moveTo(xAt(0, t), yc);
+        rCtx.lineTo(xAt(LANES, t), yc);
         rCtx.stroke();
       }
 
-      // Soft top-edge paper fade mask so the top of the screen stays ultra-clean
-      const mask = rCtx.createLinearGradient(0, 0, 0, rh * 0.34);
-      mask.addColorStop(0, "rgba(208, 208, 208, 1)");
-      mask.addColorStop(1, "rgba(208, 208, 208, 0)");
-      rCtx.fillStyle = mask;
-      rCtx.fillRect(0, 0, rw, rh * 0.34);
+      // Soft radial background mist so the vanishing point is 100% invisible
+      const hazeR = Math.max(rw, rh) * 0.18;
+      const haze = rCtx.createRadialGradient(vx, horizonY, 0, vx, horizonY, hazeR);
+      haze.addColorStop(0, "rgba(208, 208, 208, 1)");
+      haze.addColorStop(0.55, "rgba(208, 208, 208, 0.72)");
+      haze.addColorStop(1, "rgba(208, 208, 208, 0)");
+      rCtx.fillStyle = haze;
+      rCtx.beginPath();
+      rCtx.arc(vx, horizonY, hazeR, 0, Math.PI * 2);
+      rCtx.fill();
 
-      if (!REDUCED) requestAnimationFrame(drawTrueRoad);
+      if (!REDUCED) requestAnimationFrame(drawInfiniteRoad);
     }
 
-    requestAnimationFrame(drawTrueRoad);
+    requestAnimationFrame(drawInfiniteRoad);
 
     /* 19. Contact Me Modal -> Delivers directly to loke25529@gmail.com */
     const TARGET_EMAIL = "loke25529@gmail.com";
