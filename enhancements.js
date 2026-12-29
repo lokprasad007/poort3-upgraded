@@ -869,5 +869,204 @@
         if (link) window.open(link.href, "_blank", "noopener");
       });
     });
+
+    /* 23. Viral AI Pixel Desktop Companion (LP-BOT) */
+    const WATER_KEY = "lp_bot_water_count_v1";
+    const todayStr = new Date().toISOString().slice(0, 10);
+    let waterCount = 0;
+    try {
+      const saved = JSON.parse(localStorage.getItem(WATER_KEY) || "{}");
+      if (saved.date === todayStr) waterCount = saved.count || 0;
+    } catch (_) {}
+
+    const comp = document.createElement("div");
+    comp.id = "lp-companion";
+    comp.innerHTML = `
+      <div id="lp-bot-bubble" class="is-hidden" role="status" aria-live="polite">
+        <div class="lp-bot-head">
+          <span>LP-BOT // COMPANION</span>
+          <button type="button" class="lp-bot-close" id="lp-bot-close" title="Minimize">×</button>
+        </div>
+        <div class="lp-bot-text" id="lp-bot-text">Hey! Drink some water! 💧</div>
+        <div class="lp-bot-actions">
+          <button type="button" class="lp-bot-btn primary" id="lp-bot-water">💧 Drank!</button>
+          <button type="button" class="lp-bot-btn" id="lp-bot-snooze">Snooze</button>
+          <button type="button" class="lp-bot-btn" id="lp-bot-next">Tip ↻</button>
+        </div>
+        <div class="lp-bot-meta">
+          <span id="lp-bot-count">Today: ${waterCount} 💧</span>
+          <span>Drag me!</span>
+        </div>
+      </div>
+      <div id="lp-bot-sprite" title="LP-Bot: Click to chat or drag anywhere!">
+        <span id="lp-bot-zzz">Zzz</span>
+        <svg viewBox="0 0 14 14" width="52" height="54" shape-rendering="crispEdges">
+          <!-- Antenna -->
+          <rect x="6" y="0" width="2" height="1" fill="#FFDE00"/>
+          <rect x="6" y="1" width="2" height="2" fill="#121212"/>
+          <!-- Head frame -->
+          <rect x="2" y="3" width="10" height="8" fill="#121212"/>
+          <rect x="3" y="4" width="8" height="6" fill="#FFDE00"/>
+          <!-- Visor screen -->
+          <rect x="3" y="5" width="8" height="4" fill="#121212"/>
+          <!-- Cursor-tracking pixel eyes -->
+          <rect id="lp-eye-l" x="4.5" y="6" width="1.6" height="2" fill="#FFDE00"/>
+          <rect id="lp-eye-r" x="8" y="6" width="1.6" height="2" fill="#FFDE00"/>
+          <!-- Ears -->
+          <rect x="1" y="6" width="1" height="2" fill="#FFDE00"/>
+          <rect x="12" y="6" width="1" height="2" fill="#FFDE00"/>
+          <!-- Feet -->
+          <rect x="3" y="11" width="3" height="2" fill="#121212"/>
+          <rect x="8" y="11" width="3" height="2" fill="#121212"/>
+          <rect x="4" y="11" width="1" height="1" fill="#FFDE00"/>
+          <rect x="9" y="11" width="1" height="1" fill="#FFDE00"/>
+        </svg>
+      </div>
+    `;
+    document.body.appendChild(comp);
+
+    const botBubble = comp.querySelector("#lp-bot-bubble");
+    const botText = comp.querySelector("#lp-bot-text");
+    const botSprite = comp.querySelector("#lp-bot-sprite");
+    const botCount = comp.querySelector("#lp-bot-count");
+    const eyeL = comp.querySelector("#lp-eye-l");
+    const eyeR = comp.querySelector("#lp-eye-r");
+
+    const BOT_LINES = [
+      "Hey! Quick check—drink some water! 💧",
+      "Drag me anywhere across your screen! ✨",
+      "Tip: Scroll down to see the AWS Workshop cert!",
+      "Psst... try clicking the ? block bottom-right!",
+      "Need a Data Engineer? Hit 'Contact Me' ↑"
+    ];
+    let bIdx = 0;
+    let snoozeTimer = null;
+
+    const showBubble = (msg) => {
+      comp.classList.remove("is-sleeping");
+      botSprite.classList.remove("is-sleeping");
+      if (msg) botText.textContent = msg;
+      botBubble.classList.remove("is-hidden");
+    };
+
+    const burstDrops = (emoji) => {
+      const r = botSprite.getBoundingClientRect();
+      for (let i = 0; i < 4; i++) {
+        const d = document.createElement("div");
+        d.className = "lp-drop-pop";
+        d.textContent = emoji;
+        d.style.left = `${r.left + r.width / 2 + (Math.random() - 0.5) * 28}px`;
+        d.style.top = `${r.top}px`;
+        d.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 44)}px`);
+        d.style.setProperty("--dy", `${Math.round(-36 - Math.random() * 34)}px`);
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 840);
+      }
+    };
+
+    // Show friendly hydration greeting shortly after the welcome intro finishes
+    setTimeout(() => showBubble(BOT_LINES[0]), REDUCED ? 800 : 3800);
+
+    // Periodic gentle hydration reminder every 3 minutes
+    setInterval(() => {
+      if (!comp.classList.contains("is-sleeping")) {
+        showBubble("Hydration break! Take a sip of water 💧");
+      }
+    }, 180000);
+
+    comp.querySelector("#lp-bot-close").addEventListener("click", (e) => {
+      e.stopPropagation();
+      botBubble.classList.add("is-hidden");
+    });
+
+    comp.querySelector("#lp-bot-water").addEventListener("click", (e) => {
+      e.stopPropagation();
+      waterCount++;
+      try {
+        localStorage.setItem(WATER_KEY, JSON.stringify({ date: todayStr, count: waterCount }));
+      } catch (_) {}
+      botCount.textContent = `Today: ${waterCount} 💧`;
+      botText.textContent = waterCount % 3 === 0 ? "Hydration champion! 🏆" : "Nice! Stay hydrated! ★";
+      botSprite.classList.remove("is-happy");
+      void botSprite.offsetWidth;
+      botSprite.classList.add("is-happy");
+      burstDrops("💧");
+      playTone("coin");
+      showToast(`HYDRATION LOGGED: ${waterCount} TODAY`);
+    });
+
+    comp.querySelector("#lp-bot-snooze").addEventListener("click", (e) => {
+      e.stopPropagation();
+      botBubble.classList.add("is-hidden");
+      comp.classList.add("is-sleeping");
+      botSprite.classList.add("is-sleeping");
+      showToast("LP-BOT SNOOZING (CLICK TO WAKE)");
+      clearTimeout(snoozeTimer);
+      snoozeTimer = setTimeout(() => {
+        showBubble("I'm back! Time for water? 💧");
+      }, 600000);
+    });
+
+    comp.querySelector("#lp-bot-next").addEventListener("click", (e) => {
+      e.stopPropagation();
+      bIdx = (bIdx + 1) % BOT_LINES.length;
+      botText.textContent = BOT_LINES[bIdx];
+    });
+
+    // Cursor-tracking pixel eyes
+    if (!REDUCED) {
+      document.addEventListener("mousemove", (e) => {
+        const r = botSprite.getBoundingClientRect();
+        const dx = Math.max(-0.6, Math.min(0.6, (e.clientX - (r.left + r.width / 2)) / 260));
+        const dy = Math.max(-0.4, Math.min(0.4, (e.clientY - (r.top + r.height / 2)) / 260));
+        eyeL.setAttribute("x", (4.5 + dx).toFixed(2));
+        eyeL.setAttribute("y", (6 + dy).toFixed(2));
+        eyeR.setAttribute("x", (8 + dx).toFixed(2));
+        eyeR.setAttribute("y", (6 + dy).toFixed(2));
+      }, { passive: true });
+    }
+
+    // Drag LP-Bot anywhere on screen (click wakes/toggles bubble)
+    let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
+    botSprite.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      moved = false;
+      const r = comp.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origL = r.left;
+      origT = r.top;
+      botSprite.setPointerCapture(e.pointerId);
+    });
+    botSprite.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 5) moved = true;
+      if (!moved) return;
+      const nx = Math.max(8, Math.min(window.innerWidth - comp.offsetWidth - 8, origL + dx));
+      const ny = Math.max(8, Math.min(window.innerHeight - comp.offsetHeight - 8, origT + dy));
+      comp.style.left = `${nx}px`;
+      comp.style.top = `${ny}px`;
+      comp.style.bottom = "auto";
+      comp.style.right = "auto";
+    });
+    const endBotDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (!moved) {
+        if (botBubble.classList.contains("is-hidden")) {
+          showBubble(BOT_LINES[bIdx]);
+        } else {
+          bIdx = (bIdx + 1) % BOT_LINES.length;
+          botText.textContent = BOT_LINES[bIdx];
+        }
+        botSprite.classList.remove("is-happy");
+        void botSprite.offsetWidth;
+        botSprite.classList.add("is-happy");
+      }
+    };
+    botSprite.addEventListener("pointerup", endBotDrag);
+    botSprite.addEventListener("pointercancel", endBotDrag);
   });
 })();
