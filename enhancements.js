@@ -659,14 +659,16 @@
       }, { passive: true });
     }
 
-    const LANES = 10; // vertical grid strips across the infinite road
-    const ROWS = 14;  // depth rings receding toward the horizon
+    const LANES = 28; // dense tiny squares across the road
+    const ROWS = 28;  // matching dense depth rings for tiny squares
     const yellowTiles = [
-      { lane: 1, z: 0.12 },
-      { lane: 8, z: 0.36 },
-      { lane: 3, z: 0.58 },
-      { lane: 6, z: 0.78 },
-      { lane: 2, z: 0.94 }
+      { lane: 4,  row: 8 },
+      { lane: 21, row: 11 },
+      { lane: 10, row: 15 },
+      { lane: 17, row: 18 },
+      { lane: 6,  row: 22 },
+      { lane: 23, row: 24 },
+      { lane: 13, row: 26 }
     ];
     let roadPhase = 0;
     let lastT = performance.now();
@@ -674,7 +676,15 @@
     function drawInfiniteRoad(now) {
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
-      if (!REDUCED) roadPhase = (roadPhase + dt * 0.32) % 1;
+      if (!REDUCED) {
+        roadPhase += dt * 0.42;
+        if (roadPhase >= 1) {
+          roadPhase -= 1;
+          for (const tile of yellowTiles) {
+            tile.row = (tile.row + 1) % ROWS;
+          }
+        }
+      }
       vanishXOffset += (targetVanishX - vanishXOffset) * 0.06;
 
       rCtx.clearRect(0, 0, rw, rh);
@@ -683,7 +693,7 @@
       const horizonY = rh * 0.36;
       const roadHeight = rh - horizonY;
       const ceilHeight = horizonY;
-      const halfRoadBottom = rw * 0.88;
+      const halfRoadBottom = rw * 0.92;
 
       // Single shared perspective scale factor so EVERY line & corner aligns perfectly!
       const sAt = (t) => Math.pow(t, 2.35);
@@ -697,16 +707,13 @@
       const tStart = 0.28; // Start well outside the center so joining lines are never visible
       const tEnd = 1.12;
 
-      // Occasional yellow accent tiles moving toward the viewer (exact grid corners!)
+      // Yellow accent tiles LOCKED EXACTLY to the moving row phase so they stay inside their square!
       for (const tile of yellowTiles) {
-        if (!REDUCED) {
-          tile.z = (tile.z + dt * 0.32) % 1;
-        }
-        const z0 = tile.z;
-        const z1 = Math.min(1.08, z0 + (1 / ROWS));
-        if (z1 <= tStart) continue;
+        const z0 = (tile.row + roadPhase) / ROWS;
+        const z1 = (tile.row + 1 + roadPhase) / ROWS;
+        if (z1 <= tStart || z0 >= tEnd) continue;
         const vis = Math.max(0, (z0 - tStart) / (1 - tStart));
-        const alpha = Math.min(0.30, Math.pow(vis, 1.1) * 0.34);
+        const alpha = Math.min(0.34, Math.pow(vis, 1.05) * 0.38);
 
         rCtx.fillStyle = `rgba(255, 222, 0, ${alpha.toFixed(3)})`;
         rCtx.beginPath();
