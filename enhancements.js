@@ -755,5 +755,66 @@
         cSend.textContent = "Send Message →";
       }
     });
+
+    /* 20. Rotating Indian-Language 'Hello, Hi There!' Animated Badge in Hero */
+    const heroTag = document.querySelector(".hero-tag");
+    if (heroTag) {
+      const INDIAN_GREETINGS = [
+        { word: "ನಮಸ್ಕಾರ", lang: "KANNADA" },
+        { word: "Hello, Hi There!", lang: "EN" },
+        { word: "नमस्ते", lang: "HINDI" },
+        { word: "வணக்கம்", lang: "TAMIL" },
+        { word: "నమస్కారం", lang: "TELUGU" },
+        { word: "നമസ്കാരം", lang: "MALAYALAM" },
+        { word: "নমস্কার", lang: "BENGALI" },
+        { word: "નમસ્તે", lang: "GUJARATI" },
+        { word: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", lang: "PUNJABI" },
+        { word: "नमस्कार", lang: "MARATHI" }
+      ];
+      const hiBadge = document.createElement("span");
+      hiBadge.id = "lp-hi-badge";
+      hiBadge.innerHTML = `<span class="lp-hi-word">ನಮಸ್ಕಾರ</span><span class="lp-hi-lang">KANNADA</span>`;
+      heroTag.insertAdjacentElement("afterend", hiBadge);
+
+      const hiWord = hiBadge.querySelector(".lp-hi-word");
+      const hiLang = hiBadge.querySelector(".lp-hi-lang");
+      let hiIdx = 0;
+
+      if (!REDUCED) {
+        setInterval(() => {
+          hiBadge.classList.add("is-fading");
+          setTimeout(() => {
+            hiIdx = (hiIdx + 1) % INDIAN_GREETINGS.length;
+            hiWord.textContent = INDIAN_GREETINGS[hiIdx].word;
+            hiLang.textContent = INDIAN_GREETINGS[hiIdx].lang;
+            hiBadge.classList.remove("is-fading");
+          }, 320);
+        }, 2200);
+      }
+    }
+
+    /* 21. Save Portfolio PDF button */
+    const printBtn = document.getElementById("lp-print-resume");
+    if (printBtn) {
+      printBtn.addEventListener("click", () => {
+        showToast("OPENING PRINT / SAVE AS PDF...");
+        setTimeout(() => window.print(), 250);
+      });
+    }
+
+    /* 22. Tilt hover on new Skills & Certification cards */
+    if (!REDUCED) {
+      document.querySelectorAll(".lp-info-card, .lp-cert-card").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(800px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-3px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      });
+    }
   });
 })();

@@ -842,13 +842,242 @@ header {
   box-shadow: 4.5px 4.5px 0 #121212;
 }
 
-/* 18. Respect reduced motion */
+/* 18. Rotating Indian-Language 'Hello, Hi There!' Hero Badge */
+#lp-hi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  margin-bottom: 8px;
+  padding: 4px 10px;
+  background: #121212;
+  color: #FFDE00;
+  border: 2px solid #121212;
+  box-shadow: 3px 3px 0 #FFDE00;
+  font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: middle;
+  transition: opacity 320ms ease, transform 320ms ease;
+}
+
+#lp-hi-badge .lp-hi-lang {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  background: #FFDE00;
+  color: #121212;
+}
+
+#lp-hi-badge.is-fading {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* 19. Added CSE Portfolio Sections (Skills, Certifications, Profiles) */
+.timeline {
+  padding-bottom: 96px !important;
+}
+
+.lp-extra-section {
+  padding: 84px 0;
+  border-top: 2px solid #121212;
+}
+
+.lp-certs-section {
+  padding-bottom: 220px; /* space for stepped pixel divider & Mario stage */
+}
+
+.lp-skills-grid,
+.lp-certs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.lp-info-card,
+.lp-cert-card {
+  background: #FFFFFF;
+  color: #121212;
+  border: 2px solid #121212;
+  box-shadow: 5px 5px 0 #121212;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.lp-info-card:hover,
+.lp-cert-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 #121212;
+}
+
+.lp-info-card.yellow,
+.lp-cert-card.featured {
+  background: #FFDE00;
+}
+
+.lp-info-card h3,
+.lp-cert-card h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.lp-cert-card p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #27272a;
+  margin: 0;
+  flex: 1;
+}
+
+.lp-mini-tag,
+.lp-cert-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 3px 7px;
+  background: #FFDE00;
+  color: #121212;
+  border: 1.5px solid #121212;
+}
+
+.lp-mini-tag.dark,
+.lp-cert-card.featured .lp-cert-badge {
+  background: #121212;
+  color: #FFDE00;
+}
+
+.lp-cert-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lp-cert-issuer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #555555;
+}
+
+.lp-cert-card.featured .lp-cert-issuer {
+  color: #121212;
+}
+
+.lp-cert-link {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  border-top: 2px solid #121212;
+  padding-top: 10px;
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.lp-cert-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.lp-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  background: #EAEAE6;
+  color: #121212;
+  border: 1.5px solid #121212;
+  box-shadow: 2px 2px 0 #121212;
+  text-decoration: none;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.lp-chip:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 #121212;
+}
+
+.lp-chip.yellow {
+  background: #FFDE00;
+  color: #121212;
+}
+
+.lp-chip.dark {
+  background: #121212;
+  color: #FFDE00;
+}
+
+.lp-profiles-strip {
+  margin-top: 32px;
+  padding: 18px 22px;
+  background: #121212;
+  color: #F5F5F7;
+  border: 2px solid #121212;
+  box-shadow: 5px 5px 0 #FFDE00;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.lp-profiles-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FFDE00;
+  letter-spacing: 0.05em;
+}
+
+.lp-profiles-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .lp-skills-grid,
+  .lp-certs-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  #lp-mario-hud, #lp-scroll-pill, #lp-cursor, #scroll-progress-bar, #lp-runner, #lp-stage-block, #lp-stage-pipe, .lp-pixel-cloud {
+    display: none !important;
+  }
+  body::before { display: none !important; }
+}
+
+/* 20. Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .live-pulse-dot,
   .hero-left h1 .highlight-black,
   .focus-card .card-icon svg,
   .timeline-item.active .timeline-node,
   #lp-q-block { animation: none !important; }
-  .hero-card-container, .focus-card, .deploy-card { transition: none; }
+  .hero-card-container, .focus-card, .deploy-card, #lp-hi-badge { transition: none; }
   #lp-cursor { display: none !important; }
 }
