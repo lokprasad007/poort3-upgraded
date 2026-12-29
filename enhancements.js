@@ -795,7 +795,47 @@
       rCtx.arc(vx, horizonY, hazeR, 0, Math.PI * 2);
       rCtx.fill();
 
+      if (greetEl) {
+        greetEl.style.left = `${vx.toFixed(1)}px`;
+        greetEl.style.top = `${horizonY.toFixed(1)}px`;
+      }
+
       if (!REDUCED) requestAnimationFrame(drawInfiniteRoad);
+    }
+
+    // Rotating Indian-language greeting centered in the background squares
+    const INDIAN_GREETINGS = [
+      { word: "ನಮಸ್ಕಾರ", lang: "KANNADA" },
+      { word: "Hello, Hi There!", lang: "ENGLISH" },
+      { word: "नमस्ते", lang: "HINDI" },
+      { word: "வணக்கம்", lang: "TAMIL" },
+      { word: "నమస్కారం", lang: "TELUGU" },
+      { word: "നമസ്കാരം", lang: "MALAYALAM" },
+      { word: "নমস্কার", lang: "BENGALI" },
+      { word: "નમસ્તે", lang: "GUJARATI" },
+      { word: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", lang: "PUNJABI" },
+      { word: "नमस्कार", lang: "MARATHI" }
+    ];
+    const greetEl = document.createElement("div");
+    greetEl.id = "lp-center-greeting";
+    greetEl.setAttribute("aria-hidden", "true");
+    greetEl.innerHTML = `<div class="lp-greet-word">ನಮಸ್ಕಾರ</div><div class="lp-greet-lang">// KANNADA</div>`;
+    document.body.prepend(greetEl);
+
+    const gWord = greetEl.querySelector(".lp-greet-word");
+    const gLang = greetEl.querySelector(".lp-greet-lang");
+    let greetIdx = 0;
+
+    if (!REDUCED) {
+      setInterval(() => {
+        greetEl.classList.add("is-fading");
+        setTimeout(() => {
+          greetIdx = (greetIdx + 1) % INDIAN_GREETINGS.length;
+          gWord.textContent = INDIAN_GREETINGS[greetIdx].word;
+          gLang.textContent = `// ${INDIAN_GREETINGS[greetIdx].lang}`;
+          greetEl.classList.remove("is-fading");
+        }, 420);
+      }, 2600);
     }
 
     requestAnimationFrame(drawInfiniteRoad);
