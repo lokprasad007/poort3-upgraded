@@ -608,7 +608,35 @@ header nav a.is-active {
   }
 }
 
-/* 16. Respect reduced motion */
+/* 16. Infinite Perspective Moving-Squares Road Background */
+#lp-infinite-road {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+section,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Keep sticky header firmly on top */
+header {
+  position: sticky;
+  z-index: 1000;
+}
+
+/* Let the moving road subtly show through light sections without hurting readability */
+body {
+  background-color: var(--bg-light, #D0D0D0) !important;
+  background-image: none !important;
+}
+
+/* 17. Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .live-pulse-dot,
   .hero-left h1 .highlight-black,
