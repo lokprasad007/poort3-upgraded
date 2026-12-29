@@ -870,7 +870,7 @@
       });
     });
 
-    /* 23. 3D-Shaded Walking Desktop Companion (LP-BOT) */
+    /* 23. Custom AI-Generated Walking Desktop Companion (assets/companion.png) */
     const WATER_KEY = "lp_bot_water_count_v1";
     const todayStr = new Date().toISOString().slice(0, 10);
     let waterCount = 0;
@@ -884,7 +884,7 @@
     comp.innerHTML = `
       <div id="lp-bot-bubble" class="is-hidden" role="status" aria-live="polite">
         <div class="lp-bot-head">
-          <span>LP-BOT // 3D BUDDY</span>
+          <span>LP-BUDDY // COMPANION</span>
           <button type="button" class="lp-bot-close" id="lp-bot-close" title="Minimize">×</button>
         </div>
         <div class="lp-bot-text" id="lp-bot-text">Hey! Drink some water! 💧</div>
@@ -899,9 +899,10 @@
           <span>Drag me!</span>
         </div>
       </div>
-      <div id="lp-bot-sprite" title="LP-Bot 3D: Click to chat or drag anywhere!">
+      <div id="lp-bot-sprite" class="is-walking" title="LP-Buddy: Click to chat or drag anywhere!">
         <span id="lp-bot-zzz">Zzz</span>
-        <canvas id="lp-bot-canvas" aria-label="3D walking desktop companion"></canvas>
+        <div id="lp-bot-shadow"></div>
+        <img id="lp-bot-img" src="assets/companion.png?v=4.5" alt="LP-Buddy desktop companion holding water" draggable="false" />
       </div>
     `;
     document.body.appendChild(comp);
@@ -911,19 +912,11 @@
     const botSprite = comp.querySelector("#lp-bot-sprite");
     const botCount = comp.querySelector("#lp-bot-count");
     const botWalkBtn = comp.querySelector("#lp-bot-walk");
-    const bCanvas = comp.querySelector("#lp-bot-canvas");
-    const bCtx = bCanvas.getContext("2d");
-
-    const BW = 86, BH = 102;
-    const bDpr = Math.min(window.devicePixelRatio || 1, 2);
-    bCanvas.width = BW * bDpr;
-    bCanvas.height = BH * bDpr;
-    bCtx.setTransform(bDpr, 0, 0, bDpr, 0, 0);
 
     const BOT_LINES = [
       "Hey! Quick check—drink some water! 💧",
       "I walk across your screen! Drag me anywhere ✨",
-      "Tip: Check out the AWS Workshop cert!",
+      "Tip: Scroll down for the AWS Workshop cert!",
       "Psst... hit the ? block bottom-right!",
       "Need a Data Engineer? Click 'Contact Me' ↑"
     ];
@@ -931,31 +924,22 @@
     let snoozeTimer = null;
     let walking = !REDUCED;
     let sleeping = false;
-    let botX = 96;
-    let botDir = 1; // 1 = right, -1 = left
-    let botYaw = 0.45;
-    let targetYaw = 0.45;
-    let botSpin = 0;
-    let jumpVel = 0;
-    let jumpY = 0;
-    let waveT = 0;
-    let pauseTimer = 0;
     let manuallyPlaced = false;
-    let cursorX = window.innerWidth / 2;
-    let cursorY = window.innerHeight / 2;
-    let walkPhase = 0;
-    let blinkTimer = 0;
-    let lastBotT = performance.now();
+    let botX = 96;
+    let botDir = 1; // 1 = right (native image orientation), -1 = left
+    let pauseTimer = 0;
+    let lastWalkT = performance.now();
 
-    document.addEventListener("mousemove", (e) => {
-      cursorX = e.clientX;
-      cursorY = e.clientY;
-    }, { passive: true });
+    const setFacing = (dir) => {
+      botSprite.style.setProperty("--face", String(dir));
+    };
+    setFacing(1);
 
     const showBubble = (msg) => {
       sleeping = false;
       comp.classList.remove("is-sleeping");
       botSprite.classList.remove("is-sleeping");
+      botSprite.classList.toggle("is-walking", walking && !manuallyPlaced);
       if (msg) botText.textContent = msg;
       botBubble.classList.remove("is-hidden");
     };
@@ -966,8 +950,8 @@
         const d = document.createElement("div");
         d.className = "lp-drop-pop";
         d.textContent = emoji;
-        d.style.left = `${r.left + r.width / 2 + (Math.random() - 0.5) * 28}px`;
-        d.style.top = `${r.top + 8}px`;
+        d.style.left = `${r.left + r.width / 2 + (Math.random() - 0.5) * 32}px`;
+        d.style.top = `${r.top + 12}px`;
         d.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 44)}px`);
         d.style.setProperty("--dy", `${Math.round(-36 - Math.random() * 34)}px`);
         document.body.appendChild(d);
@@ -975,225 +959,49 @@
       }
     };
 
-    const triggerBotJump = (spin = false) => {
-      if (jumpY < 2) jumpVel = 220;
-      waveT = 1.2;
-      if (spin) botSpin = Math.PI * 2;
+    const triggerBotJump = () => {
+      botSprite.classList.remove("is-happy");
+      void botSprite.offsetWidth;
+      botSprite.classList.add("is-happy");
+      setTimeout(() => botSprite.classList.remove("is-happy"), 600);
     };
 
-    /* Minimal Blinn-Phong 3D Box Renderer for LP-BOT */
-    const bSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-    const bCross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-    const bDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const bNorm = (a) => {
-      const l = Math.hypot(a[0], a[1], a[2]) || 1;
-      return [a[0] / l, a[1] / l, a[2] / l];
-    };
-    const bRotX = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]; };
-    const bRotY = (p, a) => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; };
-    const bAdd = (p, t) => [p[0] + t[0], p[1] + t[1], p[2] + t[2]];
-    const bLight = bNorm([0.5, 0.72, 0.65]);
+    // Smooth autonomous desktop-dock walking loop
+    function walkLoop(now) {
+      const dt = Math.min(0.05, (now - lastWalkT) / 1000);
+      lastWalkT = now;
 
-    function make3DBox(w, h, d, color, pivotFn) {
-      const hw = w / 2, hh = h / 2, hd = d / 2;
-      const verts = [
-        [-hw, -hh,  hd], [ hw, -hh,  hd], [ hw,  hh,  hd], [-hw,  hh,  hd],
-        [-hw, -hh, -hd], [ hw, -hh, -hd], [ hw,  hh, -hd], [-hw,  hh, -hd]
-      ].map(pivotFn);
-      const faces = [
-        [0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7],
-        [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]
-      ];
-      return { verts, faces, color };
-    }
-
-    function renderBot3D(now) {
-      const dt = Math.min(0.05, (now - lastBotT) / 1000);
-      lastBotT = now;
-
-      // Update jump & spin physics
-      if (jumpY > 0 || jumpVel !== 0) {
-        jumpY += jumpVel * dt;
-        jumpVel -= 760 * dt;
-        if (jumpY <= 0) { jumpY = 0; jumpVel = 0; }
-      }
-      if (botSpin > 0.02) botSpin *= 0.86; else botSpin = 0;
-      if (waveT > 0) waveT = Math.max(0, waveT - dt);
-
-      // Autonomous walking across the bottom desktop edge
       const minX = 18;
       const maxX = Math.max(120, window.innerWidth - 150);
+
       if (walking && !sleeping && !dragging && !manuallyPlaced) {
         if (pauseTimer > 0) {
           pauseTimer -= dt;
-          targetYaw = 0; // face viewer during pause
+          botSprite.classList.remove("is-walking");
         } else {
-          botX += botDir * dt * 42;
-          walkPhase += dt * 7.8;
-          targetYaw = botDir > 0 ? 0.52 : -0.52;
+          botSprite.classList.add("is-walking");
+          botX += botDir * dt * 48;
           if (botX >= maxX) {
             botX = maxX;
             botDir = -1;
-            pauseTimer = 1.8;
+            setFacing(-1);
+            pauseTimer = 1.6;
           } else if (botX <= minX) {
             botX = minX;
             botDir = 1;
-            pauseTimer = 1.8;
+            setFacing(1);
+            pauseTimer = 1.6;
           }
         }
         comp.style.left = `${botX.toFixed(1)}px`;
         comp.classList.toggle("is-right-edge", botX > window.innerWidth - 260);
       } else {
-        targetYaw = sleeping ? 0.15 : 0;
-        if (walking && !sleeping) walkPhase += dt * 2.2;
+        botSprite.classList.remove("is-walking");
       }
 
-      botYaw += (targetYaw - botYaw) * 0.1;
-      blinkTimer += dt;
-      const isBlink = sleeping || (blinkTimer % 4.2 > 4.02);
-
-      const swing = (walking && !sleeping && pauseTimer <= 0 && !manuallyPlaced)
-        ? Math.sin(walkPhase) * 0.62
-        : 0;
-      const bob = (walking && !sleeping && pauseTimer <= 0 && !manuallyPlaced)
-        ? Math.abs(Math.sin(walkPhase)) * 0.12
-        : Math.sin(now * 0.003) * 0.05;
-      const sitDrop = sleeping ? -0.32 : 0;
-
-      const worldYaw = botYaw + botSpin;
-      const tiltX = -0.14; // slight charming isometric 3/4 view
-
-      const toWorld = (p) => bRotX(bRotY(bAdd(p, [0, bob + sitDrop + (jumpY / 45), 0]), worldYaw), tiltX);
-
-      // Character palette (exact poort3 theme + water cup cyan)
-      const YEL = [255, 222, 0];
-      const INK = [26, 28, 34];
-      const WHITE = [244, 244, 246];
-      const SKIN = [245, 208, 176];
-      const WATER = [56, 189, 248];
-      const CUP = [224, 242, 254];
-
-      const boxes = [];
-      // Head
-      boxes.push(make3DBox(0.92, 0.72, 0.76, YEL, (p) => toWorld(bAdd(p, [0, 0.86, 0]))));
-      // Visor face plate (slightly forward)
-      boxes.push(make3DBox(0.76, 0.42, 0.12, INK, (p) => toWorld(bAdd(p, [0, 0.85, 0.36]))));
-      // Antenna stem + bobble
-      boxes.push(make3DBox(0.08, 0.24, 0.08, INK, (p) => toWorld(bAdd(p, [0, 1.32, 0]))));
-      boxes.push(make3DBox(0.18, 0.18, 0.18, YEL, (p) => toWorld(bAdd(p, [0, 1.48, 0]))));
-      // Side ear pods
-      boxes.push(make3DBox(0.14, 0.26, 0.24, INK, (p) => toWorld(bAdd(p, [-0.50, 0.85, 0]))));
-      boxes.push(make3DBox(0.14, 0.26, 0.24, INK, (p) => toWorld(bAdd(p, [ 0.50, 0.85, 0]))));
-      // Torso (charcoal hoodie + yellow front chest stripe)
-      boxes.push(make3DBox(0.68, 0.68, 0.46, INK, (p) => toWorld(bAdd(p, [0, 0.16, 0]))));
-      boxes.push(make3DBox(0.42, 0.30, 0.08, YEL, (p) => toWorld(bAdd(p, [0, 0.20, 0.23]))));
-      // Mini backpack
-      boxes.push(make3DBox(0.50, 0.50, 0.22, WHITE, (p) => toWorld(bAdd(p, [0, 0.18, -0.32]))));
-
-      // Eyes (cursor-tracking pupils inside visor)
-      if (!isBlink) {
-        const br = botSprite.getBoundingClientRect();
-        const ex = Math.max(-0.06, Math.min(0.06, (cursorX - (br.left + br.width / 2)) / 650));
-        const ey = Math.max(-0.04, Math.min(0.04, ((br.top + br.height / 2) - cursorY) / 650));
-        boxes.push(make3DBox(0.13, 0.15, 0.06, YEL, (p) => toWorld(bAdd(p, [-0.18 + ex, 0.85 + ey, 0.43]))));
-        boxes.push(make3DBox(0.13, 0.15, 0.06, YEL, (p) => toWorld(bAdd(p, [ 0.18 + ex, 0.85 + ey, 0.43]))));
-      }
-
-      // Left arm (waves when happy, otherwise swings opposite to right leg)
-      const lArmSwing = waveT > 0 ? (-2.4 + Math.sin(now * 0.018) * 0.45) : -swing;
-      boxes.push(make3DBox(0.20, 0.54, 0.20, WHITE, (p) => {
-        let q = bAdd(p, [0, -0.22, 0]);
-        q = bRotX(q, lArmSwing);
-        return toWorld(bAdd(q, [-0.46, 0.40, 0]));
-      }));
-
-      // Right arm holding the little water cup 💧!
-      const rArmSwing = sleeping ? 0.1 : (swing * 0.5 - 0.55);
-      const rArmLocal = (p) => {
-        let q = bAdd(p, [0, -0.22, 0]);
-        q = bRotX(q, rArmSwing);
-        return toWorld(bAdd(q, [0.46, 0.40, 0]));
-      };
-      boxes.push(make3DBox(0.20, 0.52, 0.20, SKIN, rArmLocal));
-      // Translucent water cup & glowing water core in right hand
-      boxes.push(make3DBox(0.24, 0.28, 0.24, CUP, (p) => rArmLocal(bAdd(p, [0.02, -0.28, 0.18]))));
-      boxes.push(make3DBox(0.18, 0.18, 0.18, WATER, (p) => rArmLocal(bAdd(p, [0.02, -0.30, 0.18]))));
-
-      // Legs & chunky boots
-      const lLegRot = sleeping ? -1.1 : swing;
-      const rLegRot = sleeping ? -1.1 : -swing;
-      boxes.push(make3DBox(0.24, 0.44, 0.24, INK, (p) => {
-        let q = bAdd(p, [0, -0.20, 0]);
-        q = bRotX(q, lLegRot);
-        return toWorld(bAdd(q, [-0.18, -0.16, 0]));
-      }));
-      boxes.push(make3DBox(0.24, 0.44, 0.24, INK, (p) => {
-        let q = bAdd(p, [0, -0.20, 0]);
-        q = bRotX(q, rLegRot);
-        return toWorld(bAdd(q, [0.18, -0.16, 0]));
-      }));
-      // Yellow boot toes
-      boxes.push(make3DBox(0.26, 0.14, 0.34, YEL, (p) => {
-        let q = bAdd(p, [0, -0.44, 0.06]);
-        q = bRotX(q, lLegRot);
-        return toWorld(bAdd(q, [-0.18, -0.16, 0]));
-      }));
-      boxes.push(make3DBox(0.26, 0.14, 0.34, YEL, (p) => {
-        let q = bAdd(p, [0, -0.44, 0.06]);
-        q = bRotX(q, rLegRot);
-        return toWorld(bAdd(q, [0.18, -0.16, 0]));
-      }));
-
-      // Clear & draw grounded soft shadow ellipse
-      bCtx.clearRect(0, 0, BW, BH);
-      const shScale = Math.max(0.45, 1 - jumpY / 110);
-      bCtx.fillStyle = `rgba(18, 18, 18, ${(0.28 * shScale).toFixed(2)})`;
-      bCtx.beginPath();
-      bCtx.ellipse(BW / 2, BH - 10, 22 * shScale, 6 * shScale, 0, 0, Math.PI * 2);
-      bCtx.fill();
-
-      // Depth-sort & draw shaded 3D faces
-      const cx = BW / 2, cy = BH - 37, fov = 148, camD = 4.6;
-      const facesOut = [];
-      for (const bx of boxes) {
-        for (const f of bx.faces) {
-          const v0 = bx.verts[f[0]], v1 = bx.verts[f[1]], v2 = bx.verts[f[2]];
-          const n = bNorm(bCross(bSub(v1, v0), bSub(v2, v0)));
-          if (n[2] < -0.05) continue;
-          let cz = 0;
-          for (const i of f) cz += bx.verts[i][2];
-          cz /= f.length;
-          const pts = f.map((i) => {
-            const p = bx.verts[i];
-            const s = fov / (camD - p[2]);
-            return [cx + p[0] * s, cy - p[1] * s];
-          });
-          facesOut.push({ pts, cz, n, color: bx.color });
-        }
-      }
-      facesOut.sort((a, b) => a.cz - b.cz);
-
-      for (const f of facesOut) {
-        const diff = Math.max(0, bDot(f.n, bLight));
-        const rim = Math.pow(1 - Math.max(0, f.n[2]), 2.5) * 0.14;
-        const lit = 0.42 + diff * 0.56 + rim;
-        const r = Math.min(255, Math.round(f.color[0] * lit));
-        const g = Math.min(255, Math.round(f.color[1] * lit));
-        const b = Math.min(255, Math.round(f.color[2] * lit));
-        bCtx.beginPath();
-        bCtx.moveTo(f.pts[0][0], f.pts[0][1]);
-        for (let i = 1; i < f.pts.length; i++) bCtx.lineTo(f.pts[i][0], f.pts[i][1]);
-        bCtx.closePath();
-        bCtx.fillStyle = `rgb(${r},${g},${b})`;
-        bCtx.fill();
-        bCtx.strokeStyle = "rgba(18, 18, 18, 0.55)";
-        bCtx.lineWidth = 0.7;
-        bCtx.stroke();
-      }
-
-      requestAnimationFrame(renderBot3D);
+      requestAnimationFrame(walkLoop);
     }
-    requestAnimationFrame(renderBot3D);
+    requestAnimationFrame(walkLoop);
 
     // Show friendly hydration greeting shortly after the welcome intro finishes
     setTimeout(() => showBubble(BOT_LINES[0]), REDUCED ? 800 : 3800);
@@ -1213,7 +1021,8 @@
       walking = !walking;
       if (walking) manuallyPlaced = false;
       botWalkBtn.textContent = walking ? "Pause" : "Walk";
-      showToast(walking ? "LP-BOT WALKING" : "LP-BOT PAUSED");
+      botSprite.classList.toggle("is-walking", walking && !sleeping && !manuallyPlaced);
+      showToast(walking ? "LP-BUDDY WALKING" : "LP-BUDDY PAUSED");
     });
 
     comp.querySelector("#lp-bot-water").addEventListener("click", (e) => {
@@ -1224,7 +1033,7 @@
       } catch (_) {}
       botCount.textContent = `Today: ${waterCount} 💧`;
       botText.textContent = waterCount % 3 === 0 ? "Hydration champion! 🏆" : "Nice! Stay hydrated! ★";
-      triggerBotJump(true);
+      triggerBotJump();
       burstDrops("💧");
       playTone("coin");
       showToast(`HYDRATION LOGGED: ${waterCount} TODAY`);
@@ -1236,7 +1045,8 @@
       sleeping = true;
       comp.classList.add("is-sleeping");
       botSprite.classList.add("is-sleeping");
-      showToast("LP-BOT SNOOZING (CLICK TO WAKE)");
+      botSprite.classList.remove("is-walking");
+      showToast("LP-BUDDY SNOOZING (CLICK TO WAKE)");
       clearTimeout(snoozeTimer);
       snoozeTimer = setTimeout(() => {
         showBubble("I'm back! Time for water? 💧");
@@ -1249,7 +1059,7 @@
       botText.textContent = BOT_LINES[bIdx];
     });
 
-    // Drag LP-Bot anywhere on screen (click wakes/waves/toggles bubble)
+    // Drag LP-Buddy anywhere on screen (click wakes/jumps/toggles bubble)
     let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
     botSprite.addEventListener("pointerdown", (e) => {
       dragging = true;
@@ -1286,7 +1096,7 @@
           bIdx = (bIdx + 1) % BOT_LINES.length;
           botText.textContent = BOT_LINES[bIdx];
         }
-        triggerBotJump(false);
+        triggerBotJump();
       }
     };
     botSprite.addEventListener("pointerup", endBotDrag);
