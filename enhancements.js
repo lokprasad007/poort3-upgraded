@@ -870,236 +870,136 @@
       });
     });
 
-    /* 23. Custom AI-Generated Walking Desktop Companion (assets/companion.png) */
-    const WATER_KEY = "lp_bot_water_count_v1";
-    const todayStr = new Date().toISOString().slice(0, 10);
-    let waterCount = 0;
-    try {
-      const saved = JSON.parse(localStorage.getItem(WATER_KEY) || "{}");
-      if (saved.date === todayStr) waterCount = saved.count || 0;
-    } catch (_) {}
-
+    /* 23. Choreographed Companion: Opening Pop-Out & End-of-Page Scroll Walk */
     const comp = document.createElement("div");
     comp.id = "lp-companion";
     comp.innerHTML = `
-      <div id="lp-bot-bubble" class="is-hidden" role="status" aria-live="polite">
-        <div class="lp-bot-head">
-          <span>LP-BUDDY // COMPANION</span>
-          <button type="button" class="lp-bot-close" id="lp-bot-close" title="Minimize">×</button>
-        </div>
-        <div class="lp-bot-text" id="lp-bot-text">Hey! Drink some water! 💧</div>
-        <div class="lp-bot-actions">
-          <button type="button" class="lp-bot-btn primary" id="lp-bot-water">💧 Drank!</button>
-          <button type="button" class="lp-bot-btn" id="lp-bot-snooze">Snooze</button>
-          <button type="button" class="lp-bot-btn" id="lp-bot-walk">Pause</button>
-          <button type="button" class="lp-bot-btn" id="lp-bot-next">Tip ↻</button>
-        </div>
-        <div class="lp-bot-meta">
-          <span id="lp-bot-count">Today: ${waterCount} 💧</span>
-          <span>Drag me!</span>
-        </div>
-      </div>
-      <div id="lp-bot-sprite" class="is-walking" title="LP-Buddy: Click to chat or drag anywhere!">
-        <span id="lp-bot-zzz">Zzz</span>
+      <div id="lp-bot-bubble" class="is-hidden" role="status" aria-live="polite">Hi! 👋</div>
+      <div id="lp-bot-sprite" title="LP-Buddy: Click to jump!">
         <div id="lp-bot-shadow"></div>
-        <img id="lp-bot-img" src="assets/companion.png?v=4.5" alt="LP-Buddy desktop companion holding water" draggable="false" />
+        <img id="lp-bot-img" src="assets/companion.png?v=4.6" alt="LP-Buddy desktop companion" draggable="false" />
       </div>
     `;
     document.body.appendChild(comp);
 
     const botBubble = comp.querySelector("#lp-bot-bubble");
-    const botText = comp.querySelector("#lp-bot-text");
     const botSprite = comp.querySelector("#lp-bot-sprite");
-    const botCount = comp.querySelector("#lp-bot-count");
-    const botWalkBtn = comp.querySelector("#lp-bot-walk");
 
-    const BOT_LINES = [
-      "Hey! Quick check—drink some water! 💧",
-      "I walk across your screen! Drag me anywhere ✨",
-      "Tip: Scroll down for the AWS Workshop cert!",
-      "Psst... hit the ? block bottom-right!",
-      "Need a Data Engineer? Click 'Contact Me' ↑"
-    ];
-    let bIdx = 0;
-    let snoozeTimer = null;
-    let walking = !REDUCED;
-    let sleeping = false;
-    let manuallyPlaced = false;
-    let botX = 96;
-    let botDir = 1; // 1 = right (native image orientation), -1 = left
-    let pauseTimer = 0;
-    let lastWalkT = performance.now();
-
-    const setFacing = (dir) => {
-      botSprite.style.setProperty("--face", String(dir));
-    };
-    setFacing(1);
-
-    const showBubble = (msg) => {
-      sleeping = false;
-      comp.classList.remove("is-sleeping");
-      botSprite.classList.remove("is-sleeping");
-      botSprite.classList.toggle("is-walking", walking && !manuallyPlaced);
-      if (msg) botText.textContent = msg;
-      botBubble.classList.remove("is-hidden");
-    };
-
-    const burstDrops = (emoji) => {
-      const r = botSprite.getBoundingClientRect();
-      for (let i = 0; i < 4; i++) {
-        const d = document.createElement("div");
-        d.className = "lp-drop-pop";
-        d.textContent = emoji;
-        d.style.left = `${r.left + r.width / 2 + (Math.random() - 0.5) * 32}px`;
-        d.style.top = `${r.top + 12}px`;
-        d.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 44)}px`);
-        d.style.setProperty("--dy", `${Math.round(-36 - Math.random() * 34)}px`);
-        document.body.appendChild(d);
-        setTimeout(() => d.remove(), 840);
-      }
-    };
-
-    const triggerBotJump = () => {
+    const setFacing = (dir) => botSprite.style.setProperty("--face", String(dir));
+    const jumpHappy = () => {
       botSprite.classList.remove("is-happy");
       void botSprite.offsetWidth;
       botSprite.classList.add("is-happy");
       setTimeout(() => botSprite.classList.remove("is-happy"), 600);
     };
 
-    // Smooth autonomous desktop-dock walking loop
-    function walkLoop(now) {
-      const dt = Math.min(0.05, (now - lastWalkT) / 1000);
-      lastWalkT = now;
-
-      const minX = 18;
-      const maxX = Math.max(120, window.innerWidth - 150);
-
-      if (walking && !sleeping && !dragging && !manuallyPlaced) {
-        if (pauseTimer > 0) {
-          pauseTimer -= dt;
-          botSprite.classList.remove("is-walking");
-        } else {
-          botSprite.classList.add("is-walking");
-          botX += botDir * dt * 48;
-          if (botX >= maxX) {
-            botX = maxX;
-            botDir = -1;
-            setFacing(-1);
-            pauseTimer = 1.6;
-          } else if (botX <= minX) {
-            botX = minX;
-            botDir = 1;
-            setFacing(1);
-            pauseTimer = 1.6;
-          }
-        }
-        comp.style.left = `${botX.toFixed(1)}px`;
-        comp.classList.toggle("is-right-edge", botX > window.innerWidth - 260);
-      } else {
-        botSprite.classList.remove("is-walking");
-      }
-
-      requestAnimationFrame(walkLoop);
-    }
-    requestAnimationFrame(walkLoop);
-
-    // Show friendly hydration greeting shortly after the welcome intro finishes
-    setTimeout(() => showBubble(BOT_LINES[0]), REDUCED ? 800 : 3800);
-
-    // Periodic gentle hydration reminder every 3 minutes
-    setInterval(() => {
-      if (!sleeping) showBubble("Hydration break! Take a sip of water 💧");
-    }, 180000);
-
-    comp.querySelector("#lp-bot-close").addEventListener("click", (e) => {
-      e.stopPropagation();
-      botBubble.classList.add("is-hidden");
+    botSprite.addEventListener("click", () => {
+      jumpHappy();
+      playTone("jump");
     });
 
-    botWalkBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      walking = !walking;
-      if (walking) manuallyPlaced = false;
-      botWalkBtn.textContent = walking ? "Pause" : "Walk";
-      botSprite.classList.toggle("is-walking", walking && !sleeping && !manuallyPlaced);
-      showToast(walking ? "LP-BUDDY WALKING" : "LP-BUDDY PAUSED");
-    });
+    // Scene 1: Pop out on website open, say "Hi!", then smoothly vanish
+    let walkActive = false;
+    let footerWalkPlayed = false;
+    let walkRaf = null;
 
-    comp.querySelector("#lp-bot-water").addEventListener("click", (e) => {
-      e.stopPropagation();
-      waterCount++;
-      try {
-        localStorage.setItem(WATER_KEY, JSON.stringify({ date: todayStr, count: waterCount }));
-      } catch (_) {}
-      botCount.textContent = `Today: ${waterCount} 💧`;
-      botText.textContent = waterCount % 3 === 0 ? "Hydration champion! 🏆" : "Nice! Stay hydrated! ★";
-      triggerBotJump();
-      burstDrops("💧");
-      playTone("coin");
-      showToast(`HYDRATION LOGGED: ${waterCount} TODAY`);
-    });
-
-    comp.querySelector("#lp-bot-snooze").addEventListener("click", (e) => {
-      e.stopPropagation();
-      botBubble.classList.add("is-hidden");
-      sleeping = true;
-      comp.classList.add("is-sleeping");
-      botSprite.classList.add("is-sleeping");
+    const runIntroPopOut = () => {
+      if (walkActive) return;
+      comp.classList.remove("is-right-edge", "is-vanishing");
+      comp.style.transition = "opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1)";
+      comp.style.left = "36px";
+      setFacing(1);
+      botBubble.textContent = "Hi! 👋";
       botSprite.classList.remove("is-walking");
-      showToast("LP-BUDDY SNOOZING (CLICK TO WAKE)");
-      clearTimeout(snoozeTimer);
-      snoozeTimer = setTimeout(() => {
-        showBubble("I'm back! Time for water? 💧");
-      }, 600000);
-    });
 
-    comp.querySelector("#lp-bot-next").addEventListener("click", (e) => {
-      e.stopPropagation();
-      bIdx = (bIdx + 1) % BOT_LINES.length;
-      botText.textContent = BOT_LINES[bIdx];
-    });
+      requestAnimationFrame(() => {
+        comp.classList.add("is-visible");
+        botBubble.classList.remove("is-hidden");
+        jumpHappy();
+      });
 
-    // Drag LP-Buddy anywhere on screen (click wakes/jumps/toggles bubble)
-    let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
-    botSprite.addEventListener("pointerdown", (e) => {
-      dragging = true;
-      moved = false;
-      const r = comp.getBoundingClientRect();
-      startX = e.clientX;
-      startY = e.clientY;
-      origL = r.left;
-      origT = r.top;
-      botSprite.setPointerCapture(e.pointerId);
-    });
-    botSprite.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      if (Math.hypot(dx, dy) > 5) moved = true;
-      if (!moved) return;
-      manuallyPlaced = true;
-      const nx = Math.max(8, Math.min(window.innerWidth - comp.offsetWidth - 8, origL + dx));
-      const ny = Math.max(8, Math.min(window.innerHeight - comp.offsetHeight - 8, origT + dy));
-      comp.style.left = `${nx}px`;
-      comp.style.top = `${ny}px`;
-      comp.style.bottom = "auto";
-      comp.style.right = "auto";
-      comp.classList.toggle("is-right-edge", nx > window.innerWidth - 260);
-    });
-    const endBotDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      if (!moved) {
-        if (sleeping || botBubble.classList.contains("is-hidden")) {
-          showBubble(BOT_LINES[bIdx]);
-        } else {
-          bIdx = (bIdx + 1) % BOT_LINES.length;
-          botText.textContent = BOT_LINES[bIdx];
-        }
-        triggerBotJump();
-      }
+      // Stay visible briefly, then vanish cleanly
+      setTimeout(() => {
+        if (walkActive) return;
+        botBubble.classList.add("is-hidden");
+        comp.classList.remove("is-visible");
+        comp.classList.add("is-vanishing");
+      }, 3000);
     };
-    botSprite.addEventListener("pointerup", endBotDrag);
-    botSprite.addEventListener("pointercancel", endBotDrag);
+
+    // Wait until the Welcome Intro splash finishes (~3.3s), or sooner if reduced motion
+    setTimeout(runIntroPopOut, REDUCED ? 500 : 3400);
+
+    // Scene 2: When scrolling down to the end (footer), walk left-bottom -> right-bottom saying Hi & The End
+    const startFooterWalk = () => {
+      if (walkActive) return;
+      walkActive = true;
+      cancelAnimationFrame(walkRaf);
+
+      const startX = -96;
+      const endX = Math.max(120, window.innerWidth - 110);
+      let x = startX;
+      let lastT = performance.now();
+      let phaseSwitched = false;
+
+      comp.classList.remove("is-vanishing", "is-right-edge");
+      comp.style.transition = "opacity 320ms ease, transform 380ms ease";
+      comp.style.left = `${x}px`;
+      setFacing(1);
+      botBubble.textContent = "Hi! Thanks for visiting 👋";
+      botBubble.classList.remove("is-hidden");
+      comp.classList.add("is-visible");
+      botSprite.classList.add("is-walking");
+
+      const step = (now) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+        const speed = Math.max(130, (endX - startX) / 5.2); // smooth ~5.2s walk across viewport
+        x += speed * dt;
+
+        // Flip bubble alignment near the right edge so text never clips
+        comp.classList.toggle("is-right-edge", x > window.innerWidth - 250);
+
+        if (!phaseSwitched && x > startX + (endX - startX) * 0.52) {
+          phaseSwitched = true;
+          botBubble.textContent = "The End ★ Let’s connect!";
+          jumpHappy();
+        }
+
+        if (x >= endX) {
+          comp.style.left = `${endX}px`;
+          botSprite.classList.remove("is-walking");
+          botBubble.textContent = "The End ★";
+          walkActive = false;
+          return;
+        }
+
+        comp.style.left = `${x.toFixed(1)}px`;
+        walkRaf = requestAnimationFrame(step);
+      };
+
+      walkRaf = requestAnimationFrame(step);
+    };
+
+    const footerEl = document.querySelector("footer#contact");
+    if (footerEl) {
+      const footerIO = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting && !footerWalkPlayed) {
+            footerWalkPlayed = true;
+            startFooterWalk();
+          } else if (!en.isIntersecting && window.scrollY < document.documentElement.scrollHeight * 0.45) {
+            // Reset cleanly when user scrolls back near the top so it replays next time
+            footerWalkPlayed = false;
+            if (!walkActive) {
+              comp.classList.remove("is-visible");
+              comp.classList.add("is-vanishing");
+              botBubble.classList.add("is-hidden");
+            }
+          }
+        });
+      }, { threshold: 0.25 });
+      footerIO.observe(footerEl);
+    }
   });
 })();
