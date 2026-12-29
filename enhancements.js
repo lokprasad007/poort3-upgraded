@@ -628,5 +628,142 @@
         }
       });
     }
+
+    /* 18. True-Perspective Infinite Square Road (No Visible Point / No Ceiling Lines) */
+    const roadCanvas = document.createElement("canvas");
+    roadCanvas.id = "lp-infinite-road";
+    roadCanvas.setAttribute("aria-hidden", "true");
+    document.body.prepend(roadCanvas);
+    const rCtx = roadCanvas.getContext("2d");
+
+    let rw = window.innerWidth;
+    let rh = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function sizeRoad() {
+      rw = window.innerWidth;
+      rh = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      roadCanvas.width = Math.floor(rw * dpr);
+      roadCanvas.height = Math.floor(rh * dpr);
+      rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    sizeRoad();
+    window.addEventListener("resize", sizeRoad);
+
+    // True pinhole 3D projection: every floor tile is an exact 1x1 square in world space
+    const COLS = 12;          // tiles left & right of center (-COLS..COLS)
+    const Z_NEAR = 1.6;       // closest visible edge near bottom of screen
+    const Z_FAR = 18.0;       // farthest row (faded out long before vanishing point!)
+    const SPEED = 3.2;        // world units per second moving toward viewer
+    const CAM_HEIGHT = 2.6;   // camera elevation above floor plane
+    const yellowTiles = [
+      { col: -4, z: 3.2 },
+      { col:  2, z: 6.4 },
+      { col: -1, z: 9.8 },
+      { col:  5, z: 12.6 },
+      { col: -6, z: 15.1 }
+    ];
+
+    let zScroll = 0;
+    let lastRoadT = performance.now();
+
+    function drawTrueRoad(now) {
+      const dt = Math.min(0.05, (now - lastRoadT) / 1000);
+      lastRoadT = now;
+      if (!REDUCED) {
+        zScroll = (zScroll + dt * SPEED) % 1;
+      }
+
+      rCtx.clearRect(0, 0, rw, rh);
+
+      const cx = rw * 0.5;
+      // Place vanishing horizon softly above mid-screen and fade out completely before reaching it
+      const horizonY = -rh * 0.12;
+      const fov = Math.max(rw, rh) * 0.62;
+
+      const proj = (wx, wz) => ({
+        x: cx + (wx / wz) * fov,
+        y: horizonY + (CAM_HEIGHT / wz) * fov
+      });
+
+      // Smooth fade factor: 0 at Z_FAR -> 1 closer to viewer (no pinch dot ever visible!)
+      const fadeAt = (wz) => {
+        const u = 1 - Math.max(0, Math.min(1, (wz - Z_NEAR) / (Z_FAR - Z_NEAR)));
+        return Math.pow(u, 1.35);
+      };
+
+      // Draw occasional yellow accent squares aligned EXACTLY inside true 1x1 grid cells
+      for (const tile of yellowTiles) {
+        if (!REDUCED) {
+          tile.z -= dt * SPEED;
+          if (tile.z < Z_NEAR) tile.z += (Z_FAR - Z_NEAR);
+        }
+        const z0 = tile.z;
+        const z1 = tile.z + 1;
+        if (z1 > Z_FAR || z0 < Z_NEAR * 0.85) continue;
+
+        const p0 = proj(tile.col, z0);
+        const p1 = proj(tile.col + 1, z0);
+        const p2 = proj(tile.col + 1, z1);
+        const p3 = proj(tile.col, z1);
+        const alpha = fadeAt(z0) * 0.30;
+
+        rCtx.fillStyle = `rgba(255, 222, 0, ${alpha.toFixed(3)})`;
+        rCtx.beginPath();
+        rCtx.moveTo(p0.x, p0.y);
+        rCtx.lineTo(p1.x, p1.y);
+        rCtx.lineTo(p2.x, p2.y);
+        rCtx.lineTo(p3.x, p3.y);
+        rCtx.closePath();
+        rCtx.fill();
+      }
+
+      // Draw true perspective longitudinal lines — faded cleanly at horizon with linear gradient
+      for (let c = -COLS; c <= COLS; c++) {
+        const pNear = proj(c, Z_NEAR);
+        const pFar = proj(c, Z_FAR);
+        const grad = rCtx.createLinearGradient(pFar.x, pFar.y, pNear.x, pNear.y);
+        grad.addColorStop(0, "rgba(18, 18, 18, 0)");
+        grad.addColorStop(0.28, "rgba(18, 18, 18, 0.05)");
+        grad.addColorStop(1, "rgba(18, 18, 18, 0.14)");
+
+        rCtx.strokeStyle = grad;
+        rCtx.lineWidth = 1;
+        rCtx.beginPath();
+        rCtx.moveTo(pFar.x, pFar.y);
+        rCtx.lineTo(pNear.x, pNear.y);
+        rCtx.stroke();
+      }
+
+      // Draw moving horizontal cross-bars spaced at exact 1-unit world intervals
+      for (let zInt = Math.floor(Z_NEAR); zInt <= Z_FAR; zInt++) {
+        const z = zInt + (1 - zScroll);
+        if (z < Z_NEAR || z > Z_FAR) continue;
+
+        const pL = proj(-COLS, z);
+        const pR = proj(COLS, z);
+        const a = fadeAt(z) * 0.14;
+        if (a < 0.008) continue;
+
+        rCtx.strokeStyle = `rgba(18, 18, 18, ${a.toFixed(3)})`;
+        rCtx.lineWidth = 0.8 + fadeAt(z) * 0.7;
+        rCtx.beginPath();
+        rCtx.moveTo(pL.x, pL.y);
+        rCtx.lineTo(pR.x, pR.y);
+        rCtx.stroke();
+      }
+
+      // Soft top-edge paper fade mask so the top of the screen stays ultra-clean
+      const mask = rCtx.createLinearGradient(0, 0, 0, rh * 0.34);
+      mask.addColorStop(0, "rgba(208, 208, 208, 1)");
+      mask.addColorStop(1, "rgba(208, 208, 208, 0)");
+      rCtx.fillStyle = mask;
+      rCtx.fillRect(0, 0, rw, rh * 0.34);
+
+      if (!REDUCED) requestAnimationFrame(drawTrueRoad);
+    }
+
+    requestAnimationFrame(drawTrueRoad);
   });
 })();
