@@ -842,20 +842,86 @@ header {
   box-shadow: 4.5px 4.5px 0 #121212;
 }
 
-/* 18. Rotating Indian-Language 'Hello, Hi There!' Hero Badge */
+/* 18. Full-Screen Box-Free Indian-Language Welcome Intro Splash */
+#lp-intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(208, 208, 208, 0.90);
+  backdrop-filter: blur(4px);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 680ms cubic-bezier(0.77, 0, 0.175, 1), opacity 520ms ease;
+}
+
+#lp-intro-splash.is-leaving {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#lp-intro-word {
+  font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
+  font-size: clamp(46px, 9vw, 96px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #121212;
+  background: none;
+  border: none;
+  box-shadow: none;
+  line-height: 1.08;
+  text-align: center;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+#lp-intro-word.is-swapping {
+  opacity: 0;
+  transform: translateY(-12px) scale(0.96);
+}
+
+#lp-intro-lang {
+  margin-top: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #555555;
+  background: none;
+  border: none;
+}
+
+#lp-intro-skip {
+  position: absolute;
+  bottom: 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #555555;
+  background: none;
+  border: none;
+}
+
+/* Pure Box-Free Rotating Indian-Language Greeting in Hero */
 #lp-hi-badge {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  margin-left: 8px;
+  margin-left: 12px;
   margin-bottom: 8px;
-  padding: 4px 10px;
-  background: #121212;
-  color: #FFDE00;
-  border: 2px solid #121212;
-  box-shadow: 3px 3px 0 #FFDE00;
+  padding: 0;
+  background: none;
+  color: #121212;
+  border: none;
+  box-shadow: none;
   font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 800;
   vertical-align: middle;
   transition: opacity 320ms ease, transform 320ms ease;
@@ -865,10 +931,10 @@ header {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 1px 5px;
-  background: #FFDE00;
-  color: #121212;
+  letter-spacing: 0.08em;
+  padding: 0;
+  background: none;
+  color: #555555;
 }
 
 #lp-hi-badge.is-fading {
@@ -890,6 +956,30 @@ header {
   padding-bottom: 220px; /* space for stepped pixel divider & Mario stage */
 }
 
+/* Animated yellow underline sweep on section headings */
+.section-title h2 {
+  position: relative;
+  display: inline-block;
+}
+
+.section-title h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  height: 5px;
+  width: 0%;
+  background: #FFDE00;
+  border: 1px solid #121212;
+  opacity: 0;
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.section-title h2:hover::after {
+  width: 100%;
+  opacity: 1;
+}
+
 .lp-skills-grid,
 .lp-certs-grid {
   display: grid;
@@ -899,6 +989,8 @@ header {
 
 .lp-info-card,
 .lp-cert-card {
+  position: relative;
+  overflow: hidden;
   background: #FFFFFF;
   color: #121212;
   border: 2px solid #121212;
@@ -910,6 +1002,10 @@ header {
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
 }
 
+.lp-cert-card {
+  cursor: pointer;
+}
+
 .lp-info-card:hover,
 .lp-cert-card:hover {
   transform: translate(-3px, -3px);
@@ -919,6 +1015,25 @@ header {
 .lp-info-card.yellow,
 .lp-cert-card.featured {
   background: #FFDE00;
+}
+
+/* Subtle diagonal sheen sweep on featured certificate card */
+.lp-cert-card.featured::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: lp-cert-sheen 4.8s ease-in-out infinite;
+}
+
+@keyframes lp-cert-sheen {
+  0%, 65% { left: -120%; }
+  100% { left: 160%; }
 }
 
 .lp-info-card h3,
@@ -1011,12 +1126,12 @@ header {
   border: 1.5px solid #121212;
   box-shadow: 2px 2px 0 #121212;
   text-decoration: none;
-  transition: transform 120ms ease, box-shadow 120ms ease;
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 150ms ease, background-color 150ms ease;
 }
 
 .lp-chip:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 #121212;
+  transform: translateY(-3px) rotate(-1deg);
+  box-shadow: 4px 5px 0 #121212;
 }
 
 .lp-chip.yellow {
@@ -1065,7 +1180,7 @@ header {
 }
 
 @media print {
-  #lp-mario-hud, #lp-scroll-pill, #lp-cursor, #scroll-progress-bar, #lp-runner, #lp-stage-block, #lp-stage-pipe, .lp-pixel-cloud {
+  #lp-intro-splash, #lp-mario-hud, #lp-scroll-pill, #lp-cursor, #scroll-progress-bar, #lp-runner, #lp-stage-block, #lp-stage-pipe, .lp-pixel-cloud {
     display: none !important;
   }
   body::before { display: none !important; }
@@ -1073,10 +1188,12 @@ header {
 
 /* 20. Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  #lp-intro-splash { display: none !important; }
   .live-pulse-dot,
   .hero-left h1 .highlight-black,
   .focus-card .card-icon svg,
   .timeline-item.active .timeline-node,
+  .lp-cert-card.featured::before,
   #lp-q-block { animation: none !important; }
   .hero-card-container, .focus-card, .deploy-card, #lp-hi-badge { transition: none; }
   #lp-cursor { display: none !important; }

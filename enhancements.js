@@ -756,21 +756,64 @@
       }
     });
 
-    /* 20. Rotating Indian-Language 'Hello, Hi There!' Animated Badge in Hero */
+    /* 20. Full-Screen Box-Free Indian-Language Welcome Intro + Hero Greeting */
+    const INDIAN_GREETINGS = [
+      { word: "ನಮಸ್ಕಾರ", lang: "KANNADA" },
+      { word: "Hello", lang: "ENGLISH" },
+      { word: "नमस्ते", lang: "HINDI" },
+      { word: "வணக்கம்", lang: "TAMIL" },
+      { word: "నమస్కారం", lang: "TELUGU" },
+      { word: "നമസ്കാരം", lang: "MALAYALAM" },
+      { word: "নমস্কার", lang: "BENGALI" },
+      { word: "નમસ્તે", lang: "GUJARATI" },
+      { word: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", lang: "PUNJABI" },
+      { word: "नमस्कार", lang: "MARATHI" }
+    ];
+
+    if (!REDUCED) {
+      const splash = document.createElement("div");
+      splash.id = "lp-intro-splash";
+      splash.innerHTML = `
+        <div id="lp-intro-word">ನಮಸ್ಕಾರ</div>
+        <div id="lp-intro-lang">KANNADA</div>
+        <div id="lp-intro-skip">[ Click or press any key to skip ]</div>
+      `;
+      document.body.appendChild(splash);
+
+      const sWord = splash.querySelector("#lp-intro-word");
+      const sLang = splash.querySelector("#lp-intro-lang");
+      let sIdx = 0;
+      let closed = false;
+
+      const dismissSplash = () => {
+        if (closed) return;
+        closed = true;
+        clearInterval(sTimer);
+        splash.classList.add("is-leaving");
+        setTimeout(() => splash.remove(), 700);
+      };
+
+      const sTimer = setInterval(() => {
+        sIdx++;
+        if (sIdx >= 6) {
+          dismissSplash();
+          return;
+        }
+        sWord.classList.add("is-swapping");
+        setTimeout(() => {
+          sWord.textContent = INDIAN_GREETINGS[sIdx].word;
+          sLang.textContent = INDIAN_GREETINGS[sIdx].lang;
+          sWord.classList.remove("is-swapping");
+        }, 160);
+      }, 480);
+
+      splash.addEventListener("click", dismissSplash);
+      document.addEventListener("keydown", dismissSplash, { once: true });
+    }
+
+    // Subtle Box-Free Rotating Indian-Language Greeting beside // VERSION 2.0.24
     const heroTag = document.querySelector(".hero-tag");
     if (heroTag) {
-      const INDIAN_GREETINGS = [
-        { word: "ನಮಸ್ಕಾರ", lang: "KANNADA" },
-        { word: "Hello, Hi There!", lang: "EN" },
-        { word: "नमस्ते", lang: "HINDI" },
-        { word: "வணக்கம்", lang: "TAMIL" },
-        { word: "నమస్కారం", lang: "TELUGU" },
-        { word: "നമസ്കാരം", lang: "MALAYALAM" },
-        { word: "নমস্কার", lang: "BENGALI" },
-        { word: "નમસ્તે", lang: "GUJARATI" },
-        { word: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", lang: "PUNJABI" },
-        { word: "नमस्कार", lang: "MARATHI" }
-      ];
       const hiBadge = document.createElement("span");
       hiBadge.id = "lp-hi-badge";
       hiBadge.innerHTML = `<span class="lp-hi-word">ನಮಸ್ಕಾರ</span><span class="lp-hi-lang">KANNADA</span>`;
@@ -802,9 +845,9 @@
       });
     }
 
-    /* 22. Tilt hover on new Skills & Certification cards */
-    if (!REDUCED) {
-      document.querySelectorAll(".lp-info-card, .lp-cert-card").forEach((card) => {
+    /* 22. Tilt hover on Skills & Certification cards + Click Toast */
+    document.querySelectorAll(".lp-info-card, .lp-cert-card").forEach((card) => {
+      if (!REDUCED) {
         card.addEventListener("mousemove", (e) => {
           const r = card.getBoundingClientRect();
           const x = (e.clientX - r.left) / r.width - 0.5;
@@ -814,7 +857,17 @@
         card.addEventListener("mouseleave", () => {
           card.style.transform = "";
         });
+      }
+    });
+
+    document.querySelectorAll(".lp-cert-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        const title = card.querySelector("h3")?.textContent || "Credential";
+        showToast(`OPENING ${title.toUpperCase()}...`);
+        const link = card.querySelector("a.lp-cert-link");
+        if (link) window.open(link.href, "_blank", "noopener");
       });
-    }
+    });
   });
 })();
