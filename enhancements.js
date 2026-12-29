@@ -268,5 +268,102 @@
         showToast(stickerMsgs[i % stickerMsgs.length]);
       });
     });
+
+    /* 11. Floating Scroll Percentage Telemetry Pill (Click to scroll to top) */
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.id = "lp-scroll-pill";
+    pill.title = "Back to top";
+    pill.textContent = "SYS 00% ↑";
+    document.body.appendChild(pill);
+    pill.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    const syncPill = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = h > 0 ? Math.min(100, Math.round((window.scrollY / h) * 100)) : 0;
+      pill.textContent = `SYS ${String(pct).padStart(2, "0")}% ↑`;
+      pill.classList.toggle("is-visible", window.scrollY > 180);
+    };
+    window.addEventListener("scroll", syncPill, { passive: true });
+    syncPill();
+
+    /* 12. Magnetic Pull on Primary / Nav / Form Buttons */
+    if (!REDUCED) {
+      document.querySelectorAll(".btn-primary, .btn-secondary, .btn-nav, .footer-submit-btn").forEach((btn) => {
+        btn.addEventListener("mousemove", (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.25;
+          btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        });
+        btn.addEventListener("mouseleave", () => {
+          btn.style.transform = "";
+        });
+      });
+    }
+
+    /* 13. Trailing Brutalist Cursor Reticle (Desktop Pointer Only) */
+    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!REDUCED && isFinePointer) {
+      const cursor = document.createElement("div");
+      cursor.id = "lp-cursor";
+      document.body.appendChild(cursor);
+      let cx = 0, cy = 0, tx = 0, ty = 0;
+
+      document.addEventListener("mousemove", (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+        cursor.classList.add("is-active");
+      }, { passive: true });
+      document.addEventListener("mouseleave", () => cursor.classList.remove("is-active"));
+
+      document.addEventListener("mouseover", (e) => {
+        if (e.target.closest("a, button, .deploy-card, .focus-card, .hero-card-container, .sticker-card")) {
+          cursor.classList.add("is-hovering");
+        } else {
+          cursor.classList.remove("is-hovering");
+        }
+      });
+
+      const loop = () => {
+        cx += (tx - cx) * 0.22;
+        cy += (ty - cy) * 0.22;
+        cursor.style.left = `${cx}px`;
+        cursor.style.top = `${cy}px`;
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+
+    /* 14. Click Shockwave Square Burst */
+    if (!REDUCED) {
+      document.addEventListener("click", (e) => {
+        const ring = document.createElement("div");
+        ring.className = "lp-burst-ring";
+        ring.style.left = `${e.clientX}px`;
+        ring.style.top = `${e.clientY}px`;
+        document.body.appendChild(ring);
+        setTimeout(() => ring.remove(), 450);
+      });
+    }
+
+    /* 15. Interactive Floating Pixel Sparkles on Footer Pixel Divider Hover */
+    const divider = document.querySelector(".pixel-divider");
+    if (divider && !REDUCED) {
+      let lastSpawn = 0;
+      divider.addEventListener("mousemove", (e) => {
+        const now = performance.now();
+        if (now - lastSpawn < 55) return;
+        lastSpawn = now;
+        const px = document.createElement("div");
+        px.className = "lp-spark-pixel";
+        px.style.left = `${e.clientX + (Math.random() - 0.5) * 20}px`;
+        px.style.top = `${e.clientY}px`;
+        px.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 44)}px`);
+        px.style.setProperty("--dy", `${Math.round(-36 - Math.random() * 44)}px`);
+        document.body.appendChild(px);
+        setTimeout(() => px.remove(), 780);
+      });
+    }
   });
 })();

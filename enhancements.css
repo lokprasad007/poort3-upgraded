@@ -282,8 +282,170 @@ header nav a.is-active {
   transform: translateY(0);
 }
 
-/* 8. Respect reduced motion */
+/* 8. H1 Highlight Wipe & Staggered Entrance */
+.hero-left h1 .highlight-black {
+  position: relative;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+  animation: lp-wipe-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lp-wipe-in {
+  0% { clip-path: inset(0 100% 0 0); transform: skewX(-5deg) translateX(-12px); }
+  100% { clip-path: inset(0 0 0 0); transform: skewX(-5deg) translateX(0); }
+}
+
+/* 9. Subtle Ambient Micro-Motion on Focus Card Icons */
+.focus-card:nth-child(1) .card-icon svg {
+  animation: lp-spin-slow 18s linear infinite;
+}
+
+.focus-card:nth-child(2) .card-icon svg {
+  animation: lp-float-y 3.6s ease-in-out infinite;
+}
+
+.focus-card:nth-child(3) .card-icon svg {
+  animation: lp-chip-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes lp-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes lp-float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes lp-chip-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* 10. Magnetic button transition helper */
+.btn-primary,
+.btn-secondary,
+.btn-nav,
+.footer-submit-btn {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, background-color 160ms ease;
+  will-change: transform;
+}
+
+/* 11. Subtle Trailing Brutalist Cursor Follower (Desktop only) */
+#lp-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #121212;
+  background: rgba(255, 222, 0, 0.45);
+  pointer-events: none;
+  z-index: 9997;
+  transform: translate(-50%, -50%);
+  transition: width 160ms ease, height 160ms ease, background-color 160ms ease, border-radius 160ms ease, opacity 180ms ease;
+  opacity: 0;
+}
+
+#lp-cursor.is-active {
+  opacity: 1;
+}
+
+#lp-cursor.is-hovering {
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 222, 0, 0.25);
+  border-color: #121212;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+@media (hover: none), (pointer: coarse) {
+  #lp-cursor { display: none !important; }
+}
+
+/* 12. Brutalist Scroll Percentage Telemetry Pill */
+#lp-scroll-pill {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9990;
+  padding: 6px 10px;
+  background: #121212;
+  color: #FFDE00;
+  border: 2px solid #FFDE00;
+  box-shadow: 3px 3px 0 #121212;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+#lp-scroll-pill.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#lp-scroll-pill:hover {
+  background: #FFDE00;
+  color: #121212;
+}
+
+/* 13. Floating Pixel Sparkles & Click Burst Squares */
+.lp-spark-pixel {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  background: #FFDE00;
+  border: 1.5px solid #121212;
+  pointer-events: none;
+  z-index: 9996;
+  animation: lp-pixel-rise 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lp-pixel-rise {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -48px)) scale(0.35); }
+}
+
+.lp-burst-ring {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #FFDE00;
+  box-shadow: 0 0 0 1px #121212;
+  pointer-events: none;
+  z-index: 9995;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: lp-burst-out 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes lp-burst-out {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2) rotate(45deg); }
+}
+
+/* 14. Subtle Scan Pulse on Timeline Active Node */
+.timeline-item.active .timeline-node {
+  animation: lp-node-ring 2s ease-in-out infinite;
+}
+
+@keyframes lp-node-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 222, 0, 0.75); }
+  50% { box-shadow: 0 0 0 9px rgba(255, 222, 0, 0); }
+}
+
+/* 15. Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .live-pulse-dot { animation: none; }
+  .live-pulse-dot,
+  .hero-left h1 .highlight-black,
+  .focus-card .card-icon svg,
+  .timeline-item.active .timeline-node { animation: none !important; }
   .hero-card-container, .focus-card, .deploy-card { transition: none; }
+  #lp-cursor { display: none !important; }
 }
