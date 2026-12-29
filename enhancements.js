@@ -659,16 +659,17 @@
       }, { passive: true });
     }
 
-    const LANES = 28; // dense tiny squares across the road
-    const ROWS = 28;  // matching dense depth rings for tiny squares
+    const LANES = 64; // crisp ~24px-scale tiny squares matching poort3 grid
+    const ROWS = 40;  // proportional depth rows for true tiny squares
     const yellowTiles = [
-      { lane: 4,  row: 8 },
-      { lane: 21, row: 11 },
-      { lane: 10, row: 15 },
-      { lane: 17, row: 18 },
-      { lane: 6,  row: 22 },
-      { lane: 23, row: 24 },
-      { lane: 13, row: 26 }
+      { lane: 10, row: 16 },
+      { lane: 48, row: 19 },
+      { lane: 22, row: 23 },
+      { lane: 38, row: 26 },
+      { lane: 14, row: 30 },
+      { lane: 52, row: 33 },
+      { lane: 30, row: 36 },
+      { lane: 44, row: 38 }
     ];
     let roadPhase = 0;
     let lastT = performance.now();
@@ -677,7 +678,7 @@
       const dt = Math.min(0.05, (now - lastT) / 1000);
       lastT = now;
       if (!REDUCED) {
-        roadPhase += dt * 0.42;
+        roadPhase += dt * 0.55;
         if (roadPhase >= 1) {
           roadPhase -= 1;
           for (const tile of yellowTiles) {
@@ -713,7 +714,7 @@
         const z1 = (tile.row + 1 + roadPhase) / ROWS;
         if (z1 <= tStart || z0 >= tEnd) continue;
         const vis = Math.max(0, (z0 - tStart) / (1 - tStart));
-        const alpha = Math.min(0.34, Math.pow(vis, 1.05) * 0.38);
+        const alpha = Math.min(0.38, Math.pow(vis, 1.05) * 0.42);
 
         rCtx.fillStyle = `rgba(255, 222, 0, ${alpha.toFixed(3)})`;
         rCtx.beginPath();
@@ -725,18 +726,18 @@
         rCtx.fill();
       }
 
-      // Longitudinal perspective rails — aligned EXACTLY through every grid corner & faded at center!
+      // Longitudinal perspective rails — delicate crisp lines, faded at center!
       for (let i = 0; i <= LANES; i++) {
         // Bottom road rail
         const x0 = xAt(i, tStart), y0 = yAt(tStart);
         const x1 = xAt(i, tEnd),   y1 = yAt(tEnd);
         const gBot = rCtx.createLinearGradient(x0, y0, x1, y1);
         gBot.addColorStop(0, "rgba(18, 18, 18, 0)");
-        gBot.addColorStop(0.28, "rgba(18, 18, 18, 0.06)");
-        gBot.addColorStop(1, "rgba(18, 18, 18, 0.13)");
+        gBot.addColorStop(0.28, "rgba(18, 18, 18, 0.045)");
+        gBot.addColorStop(1, "rgba(18, 18, 18, 0.10)");
 
         rCtx.strokeStyle = gBot;
-        rCtx.lineWidth = i === 0 || i === LANES ? 1.4 : 1;
+        rCtx.lineWidth = i === 0 || i === LANES ? 1.2 : 0.8;
         rCtx.beginPath();
         rCtx.moveTo(x0, y0);
         rCtx.lineTo(x1, y1);
@@ -747,11 +748,11 @@
         const xc1 = xAt(i, tEnd),   yc1 = yCeil(tEnd);
         const gTop = rCtx.createLinearGradient(xc0, yc0, xc1, yc1);
         gTop.addColorStop(0, "rgba(18, 18, 18, 0)");
-        gTop.addColorStop(0.35, "rgba(18, 18, 18, 0.035)");
-        gTop.addColorStop(1, "rgba(18, 18, 18, 0.075)");
+        gTop.addColorStop(0.35, "rgba(18, 18, 18, 0.025)");
+        gTop.addColorStop(1, "rgba(18, 18, 18, 0.055)");
 
         rCtx.strokeStyle = gTop;
-        rCtx.lineWidth = 1;
+        rCtx.lineWidth = 0.75;
         rCtx.beginPath();
         rCtx.moveTo(xc0, yc0);
         rCtx.lineTo(xc1, yc1);
@@ -763,8 +764,8 @@
         const t = ((r + roadPhase) / ROWS);
         if (t <= tStart) continue;
         const vis = (t - tStart) / (1 - tStart);
-        const alpha = Math.min(0.18, Math.pow(vis, 1.05) * 0.19);
-        const lw = 0.8 + vis * 1.1;
+        const alpha = Math.min(0.11, Math.pow(vis, 1.05) * 0.12);
+        const lw = 0.65 + vis * 0.45;
 
         const y = yAt(t);
         rCtx.strokeStyle = `rgba(18, 18, 18, ${alpha.toFixed(3)})`;
