@@ -608,14 +608,32 @@ header nav a.is-active {
   }
 }
 
-/* 16. Infinite Perspective Moving-Squares Road Background */
-#lp-infinite-road {
+/* 16. Infinite Live Motion for Original 24px Background Grid Squares */
+body {
+  background-color: var(--bg-light, #D0D0D0) !important;
+  background-image: none !important;
+}
+
+body::before {
+  content: "";
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 0;
+  top: -24px;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(18, 18, 18, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18, 18, 18, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  will-change: transform;
+  animation: lp-grid-drift 1.8s linear infinite;
+}
+
+@keyframes lp-grid-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 24px, 0); }
 }
 
 section,
@@ -630,14 +648,9 @@ header {
   z-index: 1000;
 }
 
-/* Let the moving road subtly show through light sections without hurting readability */
-body {
-  background-color: var(--bg-light, #D0D0D0) !important;
-  background-image: none !important;
-}
-
 /* 17. Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  body::before,
   .live-pulse-dot,
   .hero-left h1 .highlight-black,
   .focus-card .card-icon svg,
